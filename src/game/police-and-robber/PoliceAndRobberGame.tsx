@@ -389,16 +389,16 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
             ) : (
               <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0" />
             )}
-            <div className="min-w-0">
-              <p className="truncate text-sm sm:text-base font-black text-[#F5F0FF]">
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-sm sm:text-base font-black text-[#F5F0FF] leading-snug break-words">
                 {res.policeCorrect
                   ? `Round ${res.roundNumber}: ${res.policePlayerName} Caught ${res.robberPlayerName}!`
-                  : `Round ${res.roundNumber}: ${res.robberPlayerName} Escaped! (${res.policePlayerName} guessed ${res.guessedPlayerName})`}
+                  : `Round ${res.roundNumber}: ${res.robberPlayerName} Escaped!`}
               </p>
-              <p className="text-[11px] text-[#A69BBE]">
+              <p className="text-[11px] sm:text-xs text-[#C4B8D9] leading-snug break-words">
                 {res.policeCorrect
                   ? "Police +500 · Robber 0"
-                  : "Robber +500 · Police 0"}
+                  : `${res.policePlayerName} guessed ${res.guessedPlayerName} · Robber +500 · Police 0`}
               </p>
             </div>
           </div>

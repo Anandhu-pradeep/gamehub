@@ -139,6 +139,7 @@ function testMultipleRoundsWrongGuessHostControlsAndTies() {
 
   // Round 2: Incorrect guess -> Robber gets 500, Police gets 0
   const r2Police = state.policePlayerId!;
+  assert.notEqual(r2Police, r1Police, "Police must rotate to a different player on Round 2");
   const r2Robber = state.robberPlayerId!;
   const wrongSuspect = players.find(
     (p) => p.id !== r2Police && p.id !== r2Robber
@@ -199,8 +200,40 @@ function testMultipleRoundsWrongGuessHostControlsAndTies() {
   assert.notEqual(activeState.phase, "game_over");
 }
 
+function testPoliceNeverRepeatsConsecutiveRounds() {
+  for (const count of [3, 5, 8]) {
+    const players = makePlayers(count);
+    const state = createParRoomState(players);
+    let prevPolice = state.policePlayerId!;
+
+    for (let round = 2; round <= 40; round += 1) {
+      assert.equal(
+        handleParAction(state, prevPolice, players, {
+          type: "submit_guess",
+          suspectPlayerId: state.robberPlayerId!,
+        }).ok,
+        true
+      );
+      assert.equal(
+        handleParAction(state, "p1", players, { type: "next_round" }).ok,
+        true
+      );
+      assert.equal(state.roundNumber, round);
+      assert.notEqual(
+        state.policePlayerId,
+        prevPolice,
+        `Round ${round} (${count} players) assigned Police to the same player (${prevPolice}) consecutively`
+      );
+      const roles = Object.values(state.rolesByPlayer);
+      assert.equal(new Set(roles).size, count);
+      prevPolice = state.policePlayerId!;
+    }
+  }
+}
+
 testRoleAssignmentAllCounts();
 testScoringAndPrivacy();
 testMultipleRoundsWrongGuessHostControlsAndTies();
+testPoliceNeverRepeatsConsecutiveRounds();
 
 console.log("POLICE_AND_ROBBER_UNIT_TESTS=PASS");

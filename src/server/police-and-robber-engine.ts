@@ -54,18 +54,48 @@ export function buildRolesForPlayerCount(playerCount: number): ParRoleId[] {
   return pool;
 }
 
+function shuffleInPlace<T>(items: T[]): void {
+  for (let i = items.length - 1; i > 0; i -= 1) {
+    const j = crypto.randomInt(0, i + 1);
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+}
+
 /**
  * Cryptographically assigns unique roles to each participating player.
+ * When previousPolicePlayerId is supplied (and more than one player exists),
+ * guarantees a different player is assigned as Police in consecutive rounds.
  */
 export function assignRolesForPlayers(
-  playerIds: string[]
+  playerIds: string[],
+  previousPolicePlayerId?: string | null
 ): Record<string, ParRoleId> {
   const roles = buildRolesForPlayerCount(playerIds.length);
-  for (let i = roles.length - 1; i > 0; i -= 1) {
-    const j = crypto.randomInt(0, i + 1);
-    [roles[i], roles[j]] = [roles[j], roles[i]];
-  }
   const assignment: Record<string, ParRoleId> = {};
+
+  const canRotatePolice =
+    Boolean(previousPolicePlayerId) &&
+    playerIds.length > 1 &&
+    playerIds.includes(previousPolicePlayerId as string);
+
+  if (canRotatePolice) {
+    const eligiblePolice = playerIds.filter(
+      (id) => id !== previousPolicePlayerId
+    );
+    const chosenPoliceId =
+      eligiblePolice[crypto.randomInt(0, eligiblePolice.length)];
+    assignment[chosenPoliceId] = "police";
+
+    const remainingPlayers = playerIds.filter((id) => id !== chosenPoliceId);
+    const remainingRoles = roles.filter((r) => r !== "police");
+    shuffleInPlace(remainingRoles);
+    for (let i = 0; i < remainingPlayers.length; i += 1) {
+      assignment[remainingPlayers[i]] = remainingRoles[i];
+    }
+    return assignment;
+  }
+
+  shuffleInPlace(roles);
   for (let i = 0; i < playerIds.length; i += 1) {
     assignment[playerIds[i]] = roles[i];
   }
@@ -91,12 +121,13 @@ export function computeRanks(
 }
 
 function dealNextRound(state: ParRoomState, activeIds: string[]): void {
+  const previousPoliceId = state.policePlayerId;
   state.roundNumber += 1;
   state.guessLocked = false;
   state.latestRoundResult = null;
   state.autoAdvanceAt = null;
 
-  const assignment = assignRolesForPlayers(activeIds);
+  const assignment = assignRolesForPlayers(activeIds, previousPoliceId);
   state.rolesByPlayer = assignment;
 
   let policeId: string | null = null;
@@ -111,7 +142,8 @@ function dealNextRound(state: ParRoomState, activeIds: string[]): void {
 }
 
 export function createParRoomState(
-  roomPlayers: Array<{ id: string; name: string; isHost?: boolean }>
+  roomPlayers: Array<{ id: string; name: string; isHost?: boolean }>,
+  previousPolicePlayerId?: string | null
 ): ParRoomState {
   const active = roomPlayers.slice(0, MAX_PAR_PLAYERS);
   const participantIds = active.map((p) => p.id);
@@ -151,7 +183,7 @@ export function createParRoomState(
     phase: "playing",
     roundNumber: 0,
     rolesByPlayer: {},
-    policePlayerId: null,
+    policePlayerId: previousPolicePlayerId ?? null,
     robberPlayerId: null,
     guessLocked: false,
     cumulativeScores,
@@ -329,7 +361,7 @@ export function handleParAction(
       if (!isActorHost) {
         return { ok: false, error: "Only the host can start a new match." };
       }
-      const fresh = createParRoomState(roomPlayers);
+      const fresh = createParRoomState(roomPlayers, state.policePlayerId);
       Object.assign(state, fresh);
       return { ok: true };
     }
