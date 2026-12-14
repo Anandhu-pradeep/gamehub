@@ -5,6 +5,9 @@ import { Game } from "@/data/games";
  * Any internal game not listed here gracefully renders the Coming Soon placeholder page.
  */
 export const PLAYABLE_INTERNAL_SLUGS = new Set<string>([
+  "police-and-robber",
+  "donkey-master",
+  "find-the-person",
   "imposter",
   "reverse-game",
   "tic-tac",

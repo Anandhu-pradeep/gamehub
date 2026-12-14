@@ -50,12 +50,25 @@ export function PlayModeDialog({
     createRoom,
     joinRoom,
     leaveRoom,
+    toggleReady,
     startGame,
   } = useMultiplayer();
 
   const defaultName = visitorName || previousSavedName || "Player 1";
+  const multiplayerOnly =
+    game.slug === "donkey-master" || game.slug === "police-and-robber";
+  const minPlayersNeeded =
+    game.slug === "donkey-master" ||
+    game.slug === "imposter" ||
+    game.slug === "police-and-robber"
+      ? 3
+      : game.slug === "tic-tac" || game.slug === "find-the-person"
+        ? 2
+        : 1;
 
   const [step, setStep] = useState<"choose" | "single" | "multiplayer">("choose");
+  const effectiveStep =
+    multiplayerOnly && step === "choose" ? "multiplayer" : step;
   const [p1Name, setP1Name] = useState(defaultName);
   const [p2Name, setP2Name] = useState("Player 2");
 
@@ -164,21 +177,23 @@ export function PlayModeDialog({
               Play {game.title}
             </DialogTitle>
             <DialogDescription className="text-xs text-[#A69BBE]">
-              {step === "choose"
+              {effectiveStep === "choose"
                 ? "Select how you want to launch this game."
-                : step === "single"
+                : effectiveStep === "single"
                   ? game.slug === "tic-tac"
                     ? "Local 2-Player mode on a single device."
                     : "Solo mode on this device."
                   : room
                     ? `Room ${room.roomCode} — ${room.players.length} / ${room.maxPlayers} players joined.`
-                    : "Create a new room or join with a 6-digit code."}
+                    : multiplayerOnly
+                      ? `${game.title} is multiplayer-only (${game.slug === "police-and-robber" ? "3–8" : "3–7"} players). Create or join a room.`
+                      : "Create a new room or join with a 6-digit code."}
             </DialogDescription>
           </DialogHeader>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
-          {step === "choose" && (
+          {effectiveStep === "choose" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Single Play */}
               <button
@@ -206,7 +221,9 @@ export function PlayModeDialog({
                       ? "2 players on one device (pass-and-play)."
                       : game.slug === "imposter"
                         ? "Pass-and-play on one device (3 to 15 players)."
-                        : "Play solo right away on this device."}
+                        : game.slug === "find-the-person"
+                          ? "Challenge the AI Bot (Easy, Medium, or Hard)."
+                          : "Play solo right away on this device."}
                   </p>
                 </div>
                 <span className="text-xs font-semibold text-[#C4A7FF] group-hover:translate-x-0.5 transition-transform">
@@ -248,7 +265,7 @@ export function PlayModeDialog({
             </div>
           )}
 
-          {step === "single" && (
+          {effectiveStep === "single" && (
             <form onSubmit={handleStartLocal} className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
@@ -297,21 +314,23 @@ export function PlayModeDialog({
             </form>
           )}
 
-          {step === "multiplayer" && (
+          {effectiveStep === "multiplayer" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
                   {room ? "Joined Players" : "Room Setup"}
                 </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setStep("choose")}
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Back</span>
-                </Button>
+                {!multiplayerOnly && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setStep("choose")}
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Back</span>
+                  </Button>
+                )}
               </div>
 
               {errorBanner && (
@@ -460,36 +479,43 @@ export function PlayModeDialog({
                             {p.name} {p.id === playerId ? "(You)" : ""}
                           </span>
                         </div>
-                        {p.isHost && (
-                          <Badge variant="violet" className="gap-1">
-                            <Crown className="h-2.5 w-2.5" />
-                            Host
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Badge variant={p.ready ? "green" : "muted"}>
+                            {p.ready ? "Ready" : "Waiting"}
                           </Badge>
-                        )}
+                          {p.isHost && (
+                            <Badge variant="violet" className="gap-1">
+                              <Crown className="h-2.5 w-2.5" />
+                              Host
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#302442]">
-                    <Button variant="ghost" size="sm" onClick={leaveRoom}>
-                      Leave Room
-                    </Button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#302442]">
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" onClick={leaveRoom}>
+                        Leave Room
+                      </Button>
+                      <Button variant="secondary" size="sm" onClick={toggleReady}>
+                        {room.players.find((p) => p.id === playerId)?.ready
+                          ? "Unready"
+                          : "Ready Up"}
+                      </Button>
+                    </div>
 
                     {isHost ? (
                       <Button
                         onClick={handleStartMultiplayer}
-                        disabled={
-                          (game.slug === "tic-tac" && room.players.length < 2) ||
-                          (game.slug === "imposter" && room.players.length < 3)
-                        }
+                        disabled={room.players.length < minPlayersNeeded}
                       >
                         <Play className="h-4 w-4 fill-current" />
                         <span>
-                          {game.slug === "tic-tac" && room.players.length < 2
-                            ? "Waiting for 2nd Player..."
-                            : game.slug === "imposter" && room.players.length < 3
-                              ? `Need ${3 - room.players.length} more player(s)...`
-                              : "Start Match"}
+                          {room.players.length < minPlayersNeeded
+                            ? `Need ${minPlayersNeeded - room.players.length} more player(s)...`
+                            : "Start Match"}
                         </span>
                       </Button>
                     ) : (

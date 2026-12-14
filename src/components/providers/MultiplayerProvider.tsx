@@ -57,6 +57,10 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
   const socketRef = useRef<Socket | null>(null);
   const listenersRef = useRef<Set<(data: MultiplayerGameEvent) => void>>(new Set());
   const replayEventsRef = useRef<MultiplayerGameEvent[]>([]);
+  const channelListenersRef = useRef<Map<string, Set<(data: unknown) => void>>>(
+    new Map()
+  );
+  const latestChannelPayloadRef = useRef<Map<string, unknown>>(new Map());
 
   const [isConnected, setIsConnected] = useState(false);
   const [isRestoring, setIsRestoring] = useState(true);
@@ -102,9 +106,40 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
       }
     );
 
+    socket.on("ftp:state", (data: unknown) => {
+      latestChannelPayloadRef.current.set("ftp:state", data);
+      const set = channelListenersRef.current.get("ftp:state");
+      if (set) {
+        for (const handler of set) {
+          handler(data);
+        }
+      }
+    });
+
+    socket.on("donkey:state", (data: unknown) => {
+      latestChannelPayloadRef.current.set("donkey:state", data);
+      const set = channelListenersRef.current.get("donkey:state");
+      if (set) {
+        for (const handler of set) {
+          handler(data);
+        }
+      }
+    });
+
+    socket.on("par:state", (data: unknown) => {
+      latestChannelPayloadRef.current.set("par:state", data);
+      const set = channelListenersRef.current.get("par:state");
+      if (set) {
+        for (const handler of set) {
+          handler(data);
+        }
+      }
+    });
+
     socket.on("room:expired", (payload: { reason?: string }) => {
       clearActiveSession();
       replayEventsRef.current = [];
+      latestChannelPayloadRef.current.clear();
       setRoom(null);
       setPlayerId(null);
       setError(payload?.reason || "Room expired due to inactivity.");
@@ -270,6 +305,7 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
   const leaveRoom = useCallback(() => {
     clearActiveSession();
     replayEventsRef.current = [];
+    latestChannelPayloadRef.current.clear();
     if (socketRef.current) {
       socketRef.current.emit("room:leave");
     }
@@ -284,11 +320,17 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
 
   const startGame = useCallback((gameSlug: string) => {
     replayEventsRef.current = [];
+    latestChannelPayloadRef.current.clear();
     socketRef.current?.emit("room:start_game", { gameSlug });
+  }, []);
+
+  const toggleReady = useCallback(() => {
+    socketRef.current?.emit("room:toggle_ready");
   }, []);
 
   const returnToLobby = useCallback(() => {
     replayEventsRef.current = [];
+    latestChannelPayloadRef.current.clear();
     socketRef.current?.emit("room:return_lobby");
   }, []);
 
@@ -316,6 +358,56 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
     []
   );
 
+  const sendServerAction = useCallback(
+    <TRes = { ok: boolean; error?: string }>(
+      channel: string,
+      payload: unknown
+    ): Promise<TRes> => {
+      const socket = socketRef.current;
+      if (!socket) {
+        return Promise.resolve({
+          ok: false,
+          error: "Not connected to multiplayer server.",
+        } as TRes);
+      }
+      return new Promise((resolve) => {
+        socket.emit(channel, payload, (res: TRes) => {
+          resolve(res);
+        });
+      });
+    },
+    []
+  );
+
+  const subscribeServerChannel = useCallback(
+    <TData = unknown>(
+      channel: string,
+      handler: (data: TData) => void,
+      requestChannel?: string
+    ) => {
+      let set = channelListenersRef.current.get(channel);
+      if (!set) {
+        set = new Set();
+        channelListenersRef.current.set(channel, set);
+      }
+      const wrapped = handler as (data: unknown) => void;
+      set.add(wrapped);
+
+      if (latestChannelPayloadRef.current.has(channel)) {
+        const cached = latestChannelPayloadRef.current.get(channel) as TData;
+        queueMicrotask(() => handler(cached));
+      }
+      if (requestChannel && socketRef.current) {
+        socketRef.current.emit(requestChannel);
+      }
+
+      return () => {
+        set?.delete(wrapped);
+      };
+    },
+    []
+  );
+
   const value = useMemo<MultiplayerGameContextValue>(() => {
     const isHost = Boolean(room && playerId && room.hostId === playerId);
     const otherPlayers = room
@@ -336,9 +428,12 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
       leaveRoom,
       selectGame,
       startGame,
+      toggleReady,
       returnToLobby,
       emitGameEvent,
       subscribeGameEvents,
+      sendServerAction,
+      subscribeServerChannel,
     };
   }, [
     isConnected,
@@ -352,9 +447,12 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
     leaveRoom,
     selectGame,
     startGame,
+    toggleReady,
     returnToLobby,
     emitGameEvent,
     subscribeGameEvents,
+    sendServerAction,
+    subscribeServerChannel,
   ]);
 
   return (

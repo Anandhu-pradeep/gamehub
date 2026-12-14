@@ -5,12 +5,44 @@ import type {
   MultiplayerRoomSnapshot,
   RoomPlayer,
 } from "../types/multiplayer";
+import {
+  createFtpRoomState,
+  FtpActionPayload,
+  FtpRoomState,
+  handleFtpAction,
+  syncFtpParticipants,
+  toFtpPlayerView,
+} from "./find-the-person-engine";
+import {
+  createDonkeyRoomState,
+  DonkeyRoomState,
+  handleDonkeyAction,
+  MAX_DONKEY_PLAYERS,
+  syncDonkeyParticipants,
+  toDonkeyPlayerView,
+} from "./donkey-master-engine";
+import type { DonkeyActionPayload } from "../game/donkey-master/types";
+import {
+  advanceParAutoRound,
+  createParRoomState,
+  handleParAction,
+  MAX_PAR_PLAYERS,
+  ParRoomState,
+  syncParParticipants,
+  toParPlayerView,
+} from "./police-and-robber-engine";
+import type { ParActionPayload } from "../game/police-and-robber/types";
 
 const DEFAULT_MAX_PLAYERS = 6;
 const IMPOSTER_MAX_PLAYERS = 8;
+const FTP_MAX_PLAYERS = 2;
 
 function getMaxPlayersForGame(slug: string | null): number {
-  return slug === "imposter" ? IMPOSTER_MAX_PLAYERS : DEFAULT_MAX_PLAYERS;
+  if (slug === "imposter") return IMPOSTER_MAX_PLAYERS;
+  if (slug === "find-the-person") return FTP_MAX_PLAYERS;
+  if (slug === "donkey-master") return MAX_DONKEY_PLAYERS;
+  if (slug === "police-and-robber") return MAX_PAR_PLAYERS;
+  return DEFAULT_MAX_PLAYERS;
 }
 const ROOM_INACTIVITY_TTL_MS = 30 * 60 * 1000; // 30 minutes
 const CLEANUP_INTERVAL_MS = 60 * 1000; // 1 minute
@@ -37,6 +69,10 @@ interface InternalRoom {
   players: InternalPlayer[];
   exitedPlayers: ExitedRoomPlayer[];
   eventHistory: RecordedGameEvent[];
+  ftpState?: FtpRoomState;
+  donkeyState?: DonkeyRoomState;
+  parState?: ParRoomState;
+  parAutoTimer?: ReturnType<typeof setTimeout>;
   createdAt: number;
   lastActivityAt: number;
 }
@@ -49,10 +85,11 @@ function toSnapshot(room: InternalRoom): MultiplayerRoomSnapshot {
     status: room.status,
     selectedGameSlug: room.selectedGameSlug,
     maxPlayers: getMaxPlayersForGame(room.selectedGameSlug),
-    players: room.players.map(({ id, name, isHost, joinedAt }) => ({
+    players: room.players.map(({ id, name, isHost, ready, joinedAt }) => ({
       id,
       name,
       isHost,
+      ready: Boolean(ready),
       joinedAt,
     })),
     exitedPlayers: room.exitedPlayers,
@@ -77,6 +114,61 @@ function sanitizeDisplayName(name: unknown): string {
 export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
   const roomsByCode = new Map<string, InternalRoom>();
   const socketToRoomCode = new Map<string, string>();
+
+  const broadcastFtpState = (room: InternalRoom) => {
+    if (!room.ftpState) return;
+    syncFtpParticipants(room.ftpState, room.players);
+    for (const player of room.players) {
+      io.to(player.socketId).emit(
+        "ftp:state",
+        toFtpPlayerView(room.ftpState, player.id)
+      );
+    }
+  };
+
+  const broadcastDonkeyState = (room: InternalRoom) => {
+    if (!room.donkeyState) return;
+    syncDonkeyParticipants(room.donkeyState, room.players);
+    for (const player of room.players) {
+      io.to(player.socketId).emit(
+        "donkey:state",
+        toDonkeyPlayerView(room.donkeyState, player.id)
+      );
+    }
+  };
+
+  const clearParAutoTimer = (room: InternalRoom) => {
+    if (room.parAutoTimer) {
+      clearTimeout(room.parAutoTimer);
+      room.parAutoTimer = undefined;
+    }
+  };
+
+  const broadcastParState = (room: InternalRoom) => {
+    if (!room.parState) return;
+    syncParParticipants(room.parState, room.players);
+    clearParAutoTimer(room);
+
+    if (room.parState.phase === "round_result" && room.parState.autoAdvanceAt) {
+      const delay = Math.max(500, room.parState.autoAdvanceAt - Date.now());
+      const roomCode = room.roomCode;
+      room.parAutoTimer = setTimeout(() => {
+        const liveRoom = roomsByCode.get(roomCode);
+        if (!liveRoom?.parState) return;
+        if (advanceParAutoRound(liveRoom.parState)) {
+          broadcastParState(liveRoom);
+        }
+      }, delay);
+      room.parAutoTimer.unref?.();
+    }
+
+    for (const player of room.players) {
+      io.to(player.socketId).emit(
+        "par:state",
+        toParPlayerView(room.parState, player.id)
+      );
+    }
+  };
 
   const removePlayerById = (roomCode: string, targetPlayerId: string) => {
     const room = roomsByCode.get(roomCode);
@@ -103,6 +195,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     ].slice(-12);
 
     if (room.players.length === 0) {
+      clearParAutoTimer(room);
       roomsByCode.delete(roomCode);
       return;
     }
@@ -116,6 +209,9 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
 
     room.lastActivityAt = Date.now();
     io.to(room.roomId).emit("room:updated", toSnapshot(room));
+    broadcastFtpState(room);
+    broadcastDonkeyState(room);
+    broadcastParState(room);
   };
 
   const removeSocketFromCurrentRoom = (socket: Socket) => {
@@ -162,6 +258,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     const now = Date.now();
     for (const [code, room] of roomsByCode.entries()) {
       if (now - room.lastActivityAt > ROOM_INACTIVITY_TTL_MS) {
+        clearParAutoTimer(room);
         io.to(room.roomId).emit("room:expired", {
           roomCode: code,
           reason: "Room expired due to inactivity.",
@@ -206,6 +303,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
           id: playerId,
           name: playerName,
           isHost: true,
+          ready: true,
           joinedAt: now,
           socketId: socket.id,
           clientToken,
@@ -234,6 +332,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         const snapshot = toSnapshot(room);
         ack?.({ ok: true, room: snapshot, playerId });
         io.to(room.roomId).emit("room:updated", snapshot);
+        broadcastFtpState(room);
       }
     );
 
@@ -309,6 +408,9 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
             gameEvents: room.eventHistory,
           });
           io.to(room.roomId).emit("room:updated", snapshot);
+          broadcastFtpState(room);
+          broadcastDonkeyState(room);
+          broadcastParState(room);
           return;
         }
 
@@ -329,6 +431,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
           id: playerId,
           name: playerName,
           isHost: false,
+          ready: false,
           joinedAt: now,
           socketId: socket.id,
           clientToken,
@@ -345,11 +448,27 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         const snapshot = toSnapshot(room);
         ack?.({ ok: true, room: snapshot, playerId });
         io.to(room.roomId).emit("room:updated", snapshot);
+        broadcastFtpState(room);
+        broadcastDonkeyState(room);
+        broadcastParState(room);
       }
     );
 
     socket.on("room:leave", () => {
       removeSocketFromCurrentRoom(socket);
+    });
+
+    socket.on("room:toggle_ready", () => {
+      const code = socketToRoomCode.get(socket.id);
+      if (!code) return;
+      const room = roomsByCode.get(code);
+      if (!room) return;
+      const sender = room.players.find((p) => p.socketId === socket.id);
+      if (!sender) return;
+
+      sender.ready = !sender.ready;
+      room.lastActivityAt = Date.now();
+      io.to(room.roomId).emit("room:updated", toSnapshot(room));
     });
 
     socket.on("room:select_game", (payload: { gameSlug?: string }) => {
@@ -386,6 +505,19 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       room.status = "playing";
       room.exitedPlayers = [];
       room.eventHistory = [];
+      clearParAutoTimer(room);
+      room.ftpState =
+        gameSlug === "find-the-person"
+          ? createFtpRoomState(room.players)
+          : undefined;
+      room.donkeyState =
+        gameSlug === "donkey-master"
+          ? createDonkeyRoomState(room.players)
+          : undefined;
+      room.parState =
+        gameSlug === "police-and-robber"
+          ? createParRoomState(room.players)
+          : undefined;
       room.lastActivityAt = Date.now();
 
       const snapshot = toSnapshot(room);
@@ -394,6 +526,9 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         room: snapshot,
         gameSlug,
       });
+      broadcastFtpState(room);
+      broadcastDonkeyState(room);
+      broadcastParState(room);
     });
 
     socket.on("room:return_lobby", () => {
@@ -404,11 +539,192 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       const sender = room.players.find((p) => p.socketId === socket.id);
       if (!sender || !sender.isHost) return;
 
+      clearParAutoTimer(room);
       room.status = "waiting";
       room.eventHistory = [];
+      room.ftpState = undefined;
+      room.donkeyState = undefined;
+      room.parState = undefined;
       room.lastActivityAt = Date.now();
       io.to(room.roomId).emit("room:updated", toSnapshot(room));
     });
+
+    socket.on("par:request_state", () => {
+      const code = socketToRoomCode.get(socket.id);
+      if (!code) return;
+      const room = roomsByCode.get(code);
+      if (!room) return;
+      const sender = room.players.find((p) => p.socketId === socket.id);
+      if (!sender) return;
+
+      if (!room.parState && room.selectedGameSlug === "police-and-robber") {
+        room.parState = createParRoomState(room.players);
+      }
+      if (!room.parState) return;
+      syncParParticipants(room.parState, room.players);
+      socket.emit("par:state", toParPlayerView(room.parState, sender.id));
+    });
+
+    socket.on(
+      "par:action",
+      (
+        payload: ParActionPayload,
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const code = socketToRoomCode.get(socket.id);
+        if (!code) {
+          ack?.({ ok: false, error: "Not connected to an active room." });
+          return;
+        }
+        const room = roomsByCode.get(code);
+        if (!room) {
+          ack?.({ ok: false, error: "Multiplayer room not found." });
+          return;
+        }
+        const sender = room.players.find((p) => p.socketId === socket.id);
+        if (!sender) {
+          ack?.({ ok: false, error: "Player session not found in room." });
+          return;
+        }
+        if (!room.parState) {
+          if (room.selectedGameSlug === "police-and-robber") {
+            room.parState = createParRoomState(room.players);
+          } else {
+            ack?.({ ok: false, error: "Police and Robber match is not active." });
+            return;
+          }
+        }
+        const res = handleParAction(
+          room.parState,
+          sender.id,
+          room.players,
+          payload
+        );
+        room.lastActivityAt = Date.now();
+        ack?.(res);
+        if (res.ok) {
+          broadcastParState(room);
+        }
+      }
+    );
+
+    socket.on("donkey:request_state", () => {
+      const code = socketToRoomCode.get(socket.id);
+      if (!code) return;
+      const room = roomsByCode.get(code);
+      if (!room) return;
+      const sender = room.players.find((p) => p.socketId === socket.id);
+      if (!sender) return;
+
+      if (!room.donkeyState && room.selectedGameSlug === "donkey-master") {
+        room.donkeyState = createDonkeyRoomState(room.players);
+      }
+      if (!room.donkeyState) return;
+      syncDonkeyParticipants(room.donkeyState, room.players);
+      socket.emit("donkey:state", toDonkeyPlayerView(room.donkeyState, sender.id));
+    });
+
+    socket.on(
+      "donkey:action",
+      (
+        payload: DonkeyActionPayload,
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const code = socketToRoomCode.get(socket.id);
+        if (!code) {
+          ack?.({ ok: false, error: "Not connected to an active room." });
+          return;
+        }
+        const room = roomsByCode.get(code);
+        if (!room) {
+          ack?.({ ok: false, error: "Multiplayer room not found." });
+          return;
+        }
+        const sender = room.players.find((p) => p.socketId === socket.id);
+        if (!sender) {
+          ack?.({ ok: false, error: "Player session not found in room." });
+          return;
+        }
+        if (!room.donkeyState) {
+          if (room.selectedGameSlug === "donkey-master") {
+            room.donkeyState = createDonkeyRoomState(room.players);
+          } else {
+            ack?.({ ok: false, error: "Donkey Master match is not active." });
+            return;
+          }
+        }
+        const res = handleDonkeyAction(
+          room.donkeyState,
+          sender.id,
+          room.players,
+          payload
+        );
+        room.lastActivityAt = Date.now();
+        ack?.(res);
+        if (res.ok) {
+          broadcastDonkeyState(room);
+        }
+      }
+    );
+
+    socket.on("ftp:request_state", () => {
+      const code = socketToRoomCode.get(socket.id);
+      if (!code) return;
+      const room = roomsByCode.get(code);
+      if (!room) return;
+      const sender = room.players.find((p) => p.socketId === socket.id);
+      if (!sender) return;
+
+      if (!room.ftpState && room.selectedGameSlug === "find-the-person") {
+        room.ftpState = createFtpRoomState(room.players);
+      }
+      if (!room.ftpState) return;
+      syncFtpParticipants(room.ftpState, room.players);
+      socket.emit("ftp:state", toFtpPlayerView(room.ftpState, sender.id));
+    });
+
+    socket.on(
+      "ftp:action",
+      (
+        payload: FtpActionPayload,
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const code = socketToRoomCode.get(socket.id);
+        if (!code) {
+          ack?.({ ok: false, error: "Not connected to an active room." });
+          return;
+        }
+        const room = roomsByCode.get(code);
+        if (!room) {
+          ack?.({ ok: false, error: "Multiplayer room not found." });
+          return;
+        }
+        const sender = room.players.find((p) => p.socketId === socket.id);
+        if (!sender) {
+          ack?.({ ok: false, error: "Player session not found in room." });
+          return;
+        }
+        if (!room.ftpState) {
+          if (room.selectedGameSlug === "find-the-person") {
+            room.ftpState = createFtpRoomState(room.players);
+          } else {
+            ack?.({ ok: false, error: "Find the Person match is not active." });
+            return;
+          }
+        }
+        const res = handleFtpAction(
+          room.ftpState,
+          sender.id,
+          room.players,
+          payload
+        );
+        room.lastActivityAt = Date.now();
+        ack?.(res);
+        if (res.ok) {
+          broadcastFtpState(room);
+        }
+      }
+    );
 
     socket.on("game:event", (payload: { event?: string; payload?: unknown }) => {
       const code = socketToRoomCode.get(socket.id);

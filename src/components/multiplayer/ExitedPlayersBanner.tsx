@@ -14,7 +14,7 @@ export function ExitedPlayersBanner({
   }
 
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#F16B80]/30 bg-[#F16B80]/10 px-3.5 py-2 text-xs text-[#F5F0FF]">
+    <div className="shrink-0 mb-2 flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-[#F16B80]/30 bg-[#F16B80]/10 px-3 py-1.5 text-[11px] text-[#F5F0FF]">
       <span className="inline-flex items-center gap-1.5 font-semibold text-[#F16B80]">
         <UserMinus className="h-3.5 w-3.5 shrink-0" />
         <span>Exited the game:</span>

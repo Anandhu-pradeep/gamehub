@@ -61,7 +61,14 @@ export function GameCard({ game, onPlayGame }: GameCardProps) {
             </h3>
           </Link>
           <p className="text-xs font-medium text-[#A69BBE]">
-            by <span className="text-[#F5F0FF]/90">{game.authorName}</span>
+            by{" "}
+            <span className="text-[#F5F0FF]/90">
+              {game.slug === "find-the-person"
+                ? "Daril Tom"
+                : game.slug === "police-and-robber"
+                  ? "Lamees Jaleel"
+                  : game.authorName}
+            </span>
           </p>
           <p className="line-clamp-2 text-xs text-[#A69BBE] leading-relaxed">
             {game.description}

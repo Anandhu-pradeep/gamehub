@@ -36,6 +36,7 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
     createRoom,
     joinRoom,
     leaveRoom,
+    toggleReady,
     selectGame,
     startGame,
   } = useMultiplayer();
@@ -405,12 +406,17 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
                           </p>
                         </div>
                       </div>
-                      {player.isHost && (
-                        <Badge variant="violet" className="gap-1 shrink-0">
-                          <Crown className="h-3 w-3" />
-                          Host
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Badge variant={player.ready ? "green" : "muted"}>
+                          {player.ready ? "Ready" : "Waiting"}
                         </Badge>
-                      )}
+                        {player.isHost && (
+                          <Badge variant="violet" className="gap-1">
+                            <Crown className="h-3 w-3" />
+                            Host
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -421,20 +427,47 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
 
             {/* Lobby Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#302442] pt-5">
-              <Button variant="destructive" onClick={leaveRoom}>
-                <LogOut className="h-4 w-4" />
-                <span>Leave Room</span>
-              </Button>
-
-              {isHost ? (
-                <Button
-                  size="lg"
-                  onClick={() => startGame(room.selectedGameSlug || effectiveSlug)}
-                >
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>Start Game</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="destructive" onClick={leaveRoom}>
+                  <LogOut className="h-4 w-4" />
+                  <span>Leave Room</span>
                 </Button>
-              ) : (
+                <Button variant="secondary" onClick={toggleReady}>
+                  <Check className="h-4 w-4" />
+                  <span>
+                    {room.players.find((p) => p.id === playerId)?.ready
+                      ? "Ready ✓"
+                      : "Mark Ready"}
+                  </span>
+                </Button>
+              </div>
+
+              {isHost ? (() => {
+                const targetSlug = room.selectedGameSlug || effectiveSlug;
+                const minReq =
+                  targetSlug === "donkey-master" ||
+                  targetSlug === "imposter" ||
+                  targetSlug === "police-and-robber"
+                    ? 3
+                    : targetSlug === "find-the-person" || targetSlug === "tic-tac"
+                      ? 2
+                      : 1;
+                const needsMore = room.players.length < minReq;
+                return (
+                  <Button
+                    size="lg"
+                    disabled={needsMore}
+                    onClick={() => startGame(targetSlug)}
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>
+                      {needsMore
+                        ? `Need ${minReq - room.players.length} more player(s)`
+                        : "Start Game"}
+                    </span>
+                  </Button>
+                );
+              })() : (
                 <p className="text-xs font-medium text-[#A69BBE]">
                   Waiting for the host to start the game...
                 </p>

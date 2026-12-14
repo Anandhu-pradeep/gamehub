@@ -86,38 +86,67 @@ export async function ensureDatabaseInitialized(): Promise<void> {
       );
     `);
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS seeded_defaults (
+        slug TEXT PRIMARY KEY,
+        seeded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
     const countResult = await pool.query<{ count: string }>(
       "SELECT COUNT(*)::text AS count FROM games"
     );
-    const count = Number.parseInt(countResult.rows[0]?.count ?? "0", 10);
+    const existingCount = Number.parseInt(countResult.rows[0]?.count ?? "0", 10);
 
-    if (count === 0) {
-      for (const game of INITIAL_GAMES) {
+    const seededRes = await pool.query<{ slug: string }>(
+      "SELECT slug FROM seeded_defaults"
+    );
+    const alreadySeeded = new Set(seededRes.rows.map((r) => r.slug));
+
+    // Mark pre-existing default games as already seeded if table was populated prior to seeded_defaults
+    if (existingCount > 0 && alreadySeeded.size === 0) {
+      const existingGamesRes = await pool.query<{ slug: string }>(
+        "SELECT slug FROM games"
+      );
+      for (const row of existingGamesRes.rows) {
         await pool.query(
-          `
-          INSERT INTO games (
-            id, slug, title, description, author_name, game_url, thumbnail_url,
-            category, tags, game_type, multiplayer_support, published_at, featured
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-          ON CONFLICT (slug) DO NOTHING
-          `,
-          [
-            game.id,
-            game.slug,
-            game.title,
-            game.description,
-            game.authorName,
-            game.gameUrl,
-            game.thumbnailUrl,
-            game.category,
-            game.tags,
-            game.gameType,
-            game.multiplayerSupport,
-            game.publishedAt,
-            game.featured,
-          ]
+          "INSERT INTO seeded_defaults (slug) VALUES ($1) ON CONFLICT (slug) DO NOTHING",
+          [row.slug]
         );
+        alreadySeeded.add(row.slug);
       }
+    }
+
+    for (const game of INITIAL_GAMES) {
+      if (alreadySeeded.has(game.slug)) continue;
+      await pool.query(
+        `
+        INSERT INTO games (
+          id, slug, title, description, author_name, game_url, thumbnail_url,
+          category, tags, game_type, multiplayer_support, published_at, featured
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+        ON CONFLICT (slug) DO NOTHING
+        `,
+        [
+          game.id,
+          game.slug,
+          game.title,
+          game.description,
+          game.authorName,
+          game.gameUrl,
+          game.thumbnailUrl,
+          game.category,
+          game.tags,
+          game.gameType,
+          game.multiplayerSupport,
+          game.publishedAt,
+          game.featured,
+        ]
+      );
+      await pool.query(
+        "INSERT INTO seeded_defaults (slug) VALUES ($1) ON CONFLICT (slug) DO NOTHING",
+        [game.slug]
+      );
     }
   })().catch((err) => {
     global.__gamehubDbInitPromise = undefined;

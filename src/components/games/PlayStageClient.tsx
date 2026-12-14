@@ -7,6 +7,9 @@ import { Game } from "@/data/games";
 import { TicTacGame } from "@/game/tic-tac/TicTacGame";
 import { ReverseGame } from "@/game/reverse-game/ReverseGame";
 import { ImposterGame } from "@/game/imposter/ImposterGame";
+import { FindThePersonGame } from "@/game/find-the-person/FindThePersonGame";
+import { DonkeyMasterGame } from "@/game/donkey-master/DonkeyMasterGame";
+import { PoliceAndRobberGame } from "@/game/police-and-robber/PoliceAndRobberGame";
 import { GridDuelGame } from "@/components/games/GridDuelGame";
 import { PulseReflexGame } from "@/components/games/PulseReflexGame";
 import { MultiplayerChatWidget } from "@/components/multiplayer/MultiplayerChatWidget";
@@ -30,9 +33,23 @@ export function PlayStageClient({
   const { room, isRestoring, leaveRoom } = useMultiplayer();
   const [sessionNonce, setSessionNonce] = useState(0);
 
+  const effectiveMode: "local" | "multiplayer" =
+    game.slug === "donkey-master" || game.slug === "police-and-robber"
+      ? "multiplayer"
+      : mode;
+
   const needsRoomForMp =
-    mode === "multiplayer" &&
-    (game.slug === "imposter" || game.slug === "tic-tac");
+    effectiveMode === "multiplayer" &&
+    (game.slug === "police-and-robber" ||
+      game.slug === "donkey-master" ||
+      game.slug === "find-the-person" ||
+      game.slug === "imposter" ||
+      game.slug === "tic-tac");
+
+  const isViewportLocked =
+    game.slug === "find-the-person" ||
+    game.slug === "donkey-master" ||
+    game.slug === "police-and-robber";
 
   const handleExitGame = () => {
     if (room) {
@@ -43,13 +60,23 @@ export function PlayStageClient({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0718] text-[#F5F0FF] relative overflow-hidden">
+    <div
+      className={`${
+        isViewportLocked
+          ? "h-[100dvh] overflow-hidden"
+          : "min-h-screen overflow-hidden"
+      } flex flex-col bg-[#0B0718] text-[#F5F0FF] relative`}
+    >
       {/* Subtle ambient arena lighting */}
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-96 w-[640px] rounded-full bg-[#A855F7]/12 blur-3xl" />
 
       {/* Minimal Arena Header */}
-      <header className="relative z-10 border-b border-[#302442] bg-[#110D20]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="relative z-10 shrink-0 border-b border-[#302442] bg-[#110D20]/85 backdrop-blur-xl">
+        <div
+          className={`mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 ${
+            isViewportLocked ? "h-12 max-w-[1440px]" : "h-16 max-w-5xl"
+          }`}
+        >
           <div className="flex items-center gap-3 min-w-0">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#A855F7] to-[#8B5CF6] text-white shadow-md shadow-[#A855F7]/20">
               <Gamepad2 className="h-4 w-4" />
@@ -58,7 +85,7 @@ export function PlayStageClient({
               {game.title}
             </span>
             <span className="hidden sm:inline-flex rounded-full border border-[#302442] bg-[#17102B] px-2.5 py-0.5 text-[11px] font-semibold text-[#C4A7FF]">
-              {mode === "multiplayer" ? "Multiplayer" : "Single Play"}
+              {effectiveMode === "multiplayer" ? "Multiplayer" : "Single Play"}
             </span>
           </div>
 
@@ -73,10 +100,25 @@ export function PlayStageClient({
         </div>
       </header>
 
-      {/* Main Centered Play Canvas */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:px-6">
-        <div key={sessionNonce} className="w-full max-w-3xl">
-          {mode === "multiplayer" && room && (
+      {/* Main Play Canvas */}
+      <main
+        className={`relative z-10 flex-1 flex ${
+          isViewportLocked
+            ? "min-h-0 flex-col overflow-hidden px-2.5 py-2 sm:px-4 sm:py-2.5"
+            : "items-center justify-center px-4 py-8 sm:px-6"
+        }`}
+      >
+        <div
+          key={sessionNonce}
+          className={`w-full ${
+            isViewportLocked
+              ? "flex-1 min-h-0 flex flex-col mx-auto max-w-[1440px]"
+              : game.slug === "donkey-master" || game.slug === "police-and-robber"
+                ? "max-w-6xl"
+                : "max-w-3xl"
+          }`}
+        >
+          {effectiveMode === "multiplayer" && room && (
             <ExitedPlayersBanner exitedPlayers={room.exitedPlayers} />
           )}
           {needsRoomForMp && !room ? (
@@ -129,13 +171,19 @@ export function PlayStageClient({
                 </>
               )}
             </div>
+          ) : game.slug === "police-and-robber" ? (
+            <PoliceAndRobberGame onExitGame={handleExitGame} />
+          ) : game.slug === "donkey-master" ? (
+            <DonkeyMasterGame onExitGame={handleExitGame} />
+          ) : game.slug === "find-the-person" ? (
+            <FindThePersonGame mode={effectiveMode} onExitGame={handleExitGame} />
           ) : game.slug === "imposter" ? (
-            <ImposterGame mode={mode} onExitGame={handleExitGame} />
+            <ImposterGame mode={effectiveMode} onExitGame={handleExitGame} />
           ) : game.slug === "reverse-game" ? (
             <ReverseGame />
           ) : game.slug === "tic-tac" ? (
             <TicTacGame
-              mode={mode}
+              mode={effectiveMode}
               p1Name={p1Name}
               p2Name={p2Name}
               onExitGame={handleExitGame}
@@ -161,7 +209,7 @@ export function PlayStageClient({
         </div>
       </main>
 
-      {mode === "multiplayer" && (
+      {effectiveMode === "multiplayer" && (
         <MultiplayerChatWidget hideBubbles={game.slug === "tic-tac"} />
       )}
     </div>

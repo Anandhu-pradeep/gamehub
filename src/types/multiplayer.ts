@@ -2,6 +2,7 @@ export interface RoomPlayer {
   id: string;
   name: string;
   isHost: boolean;
+  ready?: boolean;
   joinedAt: number;
 }
 
@@ -51,10 +52,20 @@ export interface MultiplayerGameContextValue {
   leaveRoom: () => void;
   selectGame: (gameSlug: string) => void;
   startGame: (gameSlug: string) => void;
+  toggleReady: () => void;
   returnToLobby: () => void;
   emitGameEvent: (event: string, payload: unknown) => void;
   subscribeGameEvents: (
     handler: (data: MultiplayerGameEvent) => void,
     options?: { replayHistory?: boolean }
+  ) => () => void;
+  sendServerAction: <TRes = { ok: boolean; error?: string }>(
+    channel: string,
+    payload: unknown
+  ) => Promise<TRes>;
+  subscribeServerChannel: <TData = unknown>(
+    channel: string,
+    handler: (data: TData) => void,
+    requestChannel?: string
   ) => () => void;
 }
