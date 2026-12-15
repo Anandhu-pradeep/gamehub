@@ -305,11 +305,11 @@ export function ReverseGame() {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-8 shadow-2xl shadow-black/60 space-y-6">
+      <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 sm:p-8 shadow-2xl shadow-black/60 space-y-6">
         {/* Top Status Strip */}
         <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#302442] bg-[#110D20] px-3.5 py-1.5 text-xs font-semibold text-[#C4A7FF]">
-            <Sparkles className="h-3.5 w-3.5 text-[#A855F7]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#1E334D] bg-[#0D1523] px-3.5 py-1.5 text-xs font-semibold text-[#70F0C4]">
+            <Sparkles className="h-3.5 w-3.5 text-[#00D6A0]" />
             <span>Single Player · Reverse Voice Studio</span>
           </span>
 
@@ -317,7 +317,7 @@ export function ReverseGame() {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#302442] bg-[#110D20] px-3 py-1.5 text-xs font-semibold text-[#A69BBE] hover:text-[#F5F0FF] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E334D] bg-[#0D1523] px-3 py-1.5 text-xs font-semibold text-[#A6B3C5] hover:text-[#F4F7FA] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Clear</span>
@@ -326,31 +326,31 @@ export function ReverseGame() {
         </div>
 
         {error && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#F16B80]/40 bg-[#F16B80]/10 px-4 py-3 text-xs text-[#F16B80]">
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#FB7185]/40 bg-[#FB7185]/10 px-4 py-3 text-xs text-[#FB7185]">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Waveform & Telemetry Box */}
-        <div className="rounded-2xl border border-[#302442] bg-[#110D20] p-5 space-y-4">
+        <div className="rounded-2xl border border-[#1E334D] bg-[#0D1523] p-5 space-y-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#A69BBE]">
+            <span className="font-semibold text-[#A6B3C5]">
               {phase === "idle" && "Tap REC to capture your voice or sound"}
               {phase === "recording" && "Recording audio... tap Stop when done"}
               {phase === "ready" && "Audio ready — play Original or Reversed"}
               {phase === "playing_original" && "Playing Original Audio"}
               {phase === "playing_reversed" && "Playing Reversed Audio"}
             </span>
-            <span className="font-mono font-bold text-[#F5F0FF]">
+            <span className="font-mono font-bold text-[#F4F7FA]">
               {formatDuration(durationSec)}
             </span>
           </div>
 
           {/* Waveform Bars */}
-          <div className="h-24 flex items-center justify-center gap-1 rounded-xl border border-[#302442]/70 bg-[#0B0718] px-3 overflow-hidden">
+          <div className="h-24 flex items-center justify-center gap-1 rounded-xl border border-[#1E334D]/70 bg-[#080D16] px-3 overflow-hidden">
             {phase === "idle" ? (
-              <div className="flex items-center gap-2 text-xs text-[#716783]">
+              <div className="flex items-center gap-2 text-xs text-[#718096]">
                 <Volume2 className="h-4 w-4" />
                 <span>Waiting for microphone input (max 15s)</span>
               </div>
@@ -359,7 +359,7 @@ export function ReverseGame() {
                 {Array.from({ length: 24 }).map((_, i) => (
                   <span
                     key={i}
-                    className="w-1.5 rounded-full bg-[#F16B80] animate-pulse"
+                    className="w-1.5 rounded-full bg-[#FB7185] animate-pulse"
                     style={{
                       height: `${18 + ((i * 19) % 48)}px`,
                       animationDelay: `${(i % 6) * 100}ms`,
@@ -379,10 +379,10 @@ export function ReverseGame() {
                   phase === "playing_reversed"
                     ? isActive
                       ? "bg-[#38BDF8]"
-                      : "bg-[#302442]"
+                      : "bg-[#1E334D]"
                     : isActive
-                      ? "bg-[#A855F7]"
-                      : "bg-[#302442]";
+                      ? "bg-[#00D6A0]"
+                      : "bg-[#1E334D]";
 
                 return (
                   <span
@@ -404,15 +404,15 @@ export function ReverseGame() {
             onClick={handleToggleRecord}
             className={`flex flex-col items-center justify-center gap-2 rounded-xl border py-5 px-4 font-bold transition-all cursor-pointer ${
               phase === "recording"
-                ? "border-[#F16B80] bg-[#F16B80]/20 text-[#F16B80] shadow-lg shadow-[#F16B80]/20"
-                : "border-[#F16B80]/40 bg-[#21183A] text-[#F5F0FF] hover:border-[#F16B80] hover:bg-[#F16B80]/15"
+                ? "border-[#FB7185] bg-[#FB7185]/20 text-[#FB7185] shadow-lg shadow-[#FB7185]/20"
+                : "border-[#FB7185]/40 bg-[#121E2E] text-[#F4F7FA] hover:border-[#FB7185] hover:bg-[#FB7185]/15"
             }`}
           >
             <div
               className={`flex h-11 w-11 items-center justify-center rounded-full ${
                 phase === "recording"
-                  ? "bg-[#F16B80] text-white animate-pulse"
-                  : "bg-[#F16B80]/20 text-[#F16B80]"
+                  ? "bg-[#FB7185] text-white animate-pulse"
+                  : "bg-[#FB7185]/20 text-[#FB7185]"
               }`}
             >
               {phase === "recording" ? (
@@ -433,15 +433,15 @@ export function ReverseGame() {
             onClick={() => playBuffer("original")}
             className={`flex flex-col items-center justify-center gap-2 rounded-xl border py-5 px-4 font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
               phase === "playing_original"
-                ? "border-[#A855F7] bg-[#A855F7]/25 text-[#F5F0FF] shadow-lg shadow-[#A855F7]/20"
-                : "border-[#302442] bg-[#21183A] text-[#F5F0FF] hover:border-[#A855F7] hover:bg-[#2B204A]"
+                ? "border-[#00D6A0] bg-[#00D6A0]/25 text-[#080D16] shadow-lg shadow-[#00D6A0]/20"
+                : "border-[#1E334D] bg-[#121E2E] text-[#F4F7FA] hover:border-[#00D6A0] hover:bg-[#142638]"
             }`}
           >
             <div
               className={`flex h-11 w-11 items-center justify-center rounded-full ${
                 phase === "playing_original"
-                  ? "bg-[#A855F7] text-white"
-                  : "bg-[#A855F7]/20 text-[#C4A7FF]"
+                  ? "bg-[#00D6A0] text-[#080D16]"
+                  : "bg-[#00D6A0]/20 text-[#70F0C4]"
               }`}
             >
               {phase === "playing_original" ? (
@@ -460,14 +460,14 @@ export function ReverseGame() {
             onClick={() => playBuffer("reversed")}
             className={`flex flex-col items-center justify-center gap-2 rounded-xl border py-5 px-4 font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
               phase === "playing_reversed"
-                ? "border-[#38BDF8] bg-[#38BDF8]/20 text-[#F5F0FF] shadow-lg shadow-[#38BDF8]/20"
-                : "border-[#302442] bg-[#21183A] text-[#F5F0FF] hover:border-[#38BDF8] hover:bg-[#1E2540]"
+                ? "border-[#38BDF8] bg-[#38BDF8]/20 text-[#F4F7FA] shadow-lg shadow-[#38BDF8]/20"
+                : "border-[#1E334D] bg-[#121E2E] text-[#F4F7FA] hover:border-[#38BDF8] hover:bg-[#121E2E]"
             }`}
           >
             <div
               className={`flex h-11 w-11 items-center justify-center rounded-full ${
                 phase === "playing_reversed"
-                  ? "bg-[#38BDF8] text-[#0B0718]"
+                  ? "bg-[#38BDF8] text-[#080D16]"
                   : "bg-[#38BDF8]/20 text-[#38BDF8]"
               }`}
             >

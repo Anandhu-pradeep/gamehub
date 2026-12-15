@@ -39,14 +39,14 @@ const CREW_CARD_THEMES = [
     pill: "bg-sky-950/45 text-sky-100 border-sky-300/40",
   },
   {
-    name: "Violet",
-    bg: "from-violet-600 to-purple-700 border-violet-400",
-    pill: "bg-violet-950/45 text-violet-100 border-violet-300/40",
+    name: "Teal",
+    bg: "from-teal-600 to-cyan-700 border-teal-400",
+    pill: "bg-teal-950/45 text-teal-100 border-teal-300/40",
   },
   {
-    name: "Amber",
-    bg: "from-amber-500 to-orange-600 border-amber-300",
-    pill: "bg-amber-950/40 text-amber-50 border-amber-200/40",
+    name: "Sapphire",
+    bg: "from-blue-600 to-indigo-700 border-blue-400",
+    pill: "bg-blue-950/45 text-blue-100 border-blue-300/40",
   },
   {
     name: "Indigo",
@@ -111,12 +111,12 @@ function FlipRoleCard({
         {/* Front Face (Entire Mystery Card) */}
         <div
           style={{ backfaceVisibility: "hidden" }}
-          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#302442] bg-gradient-to-br from-[#1B1333] via-[#17102B] to-[#0B0718] p-6 sm:p-8 text-center shadow-2xl"
+          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#1E334D] bg-gradient-to-br from-[#101B2B] via-[#101B2B] to-[#080D16] p-6 sm:p-8 text-center shadow-2xl"
         >
           {playerBadge ? (
-            <div className="flex items-center justify-between text-xs text-[#A69BBE]">
+            <div className="flex items-center justify-between text-xs text-[#A6B3C5]">
               <span>{playerBadge}</span>
-              <span className="font-semibold text-[#C4A7FF]">
+              <span className="font-semibold text-[#70F0C4]">
                 Hover or Hold to Flip
               </span>
             </div>
@@ -126,26 +126,26 @@ function FlipRoleCard({
 
           <div className="space-y-3 my-auto">
             {playerName && (
-              <h2 className="text-2xl sm:text-3xl font-black text-[#F5F0FF]">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#F4F7FA]">
                 {playerName}
               </h2>
             )}
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#A855F7]/40 bg-[#A855F7]/15 text-[#C4A7FF]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#00D6A0]/40 bg-[#00D6A0]/15 text-[#70F0C4]">
               {isHiddenMode ? (
                 <EyeOff className="h-6 w-6" />
               ) : (
                 <Eye className="h-6 w-6" />
               )}
             </div>
-            <p className="text-sm sm:text-base font-bold text-[#F5F0FF]">
+            <p className="text-sm sm:text-base font-bold text-[#F4F7FA]">
               {frontTitle}
             </p>
-            <p className="text-xs text-[#A69BBE] max-w-xs mx-auto">
+            <p className="text-xs text-[#A6B3C5] max-w-xs mx-auto">
               {frontSubtitle}
             </p>
           </div>
 
-          <div className="text-[11px] text-[#716783]">
+          <div className="text-[11px] text-[#718096]">
             Keep your screen private from other players
           </div>
         </div>
@@ -462,18 +462,18 @@ export function ImposterGame({
       <div className="mx-auto w-full max-w-2xl space-y-5">
         {/* TOP-SIDE VOTE TO REVEAL BAR */}
         {mpRound && (
-          <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+          <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Vote className="h-4 w-4 text-[#A855F7]" />
-                <span className="text-sm font-bold text-[#F5F0FF]">
+                <Vote className="h-4 w-4 text-[#00D6A0]" />
+                <span className="text-sm font-bold text-[#F4F7FA]">
                   Vote to Show Imposter
                 </span>
                 <Badge variant={majorityReached ? "green" : "violet"}>
                   {votes.length} / {requiredVotes} votes
                 </Badge>
               </div>
-              <p className="text-xs text-[#A69BBE]">
+              <p className="text-xs text-[#A6B3C5]">
                 {mpPlayerCount === 3
                   ? "With 3 players, 2 votes reveal the imposter."
                   : `${requiredVotes} of ${mpPlayerCount} players must vote to reveal.`}
@@ -486,8 +486,8 @@ export function ImposterGame({
               disabled={majorityReached}
               className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-xs font-bold transition-colors cursor-pointer shrink-0 ${
                 hasVoted
-                  ? "border border-[#35C98A]/50 bg-[#35C98A]/15 text-[#35C98A]"
-                  : "bg-[#A855F7] text-white hover:bg-[#8B5CF6]"
+                  ? "border border-[#00D6A0]/50 bg-[#00D6A0]/15 text-[#00D6A0]"
+                  : "bg-[#00D6A0] text-[#080D16] hover:bg-[#00C8D7]"
               }`}
             >
               <Vote className="h-3.5 w-3.5" />
@@ -504,16 +504,16 @@ export function ImposterGame({
 
         {/* Multiplayer Lobby OR Personal Role Card */}
         {!mpRound ? (
-          <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-7 space-y-6 shadow-2xl">
+          <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 sm:p-7 space-y-6 shadow-2xl">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Badge variant="green" className="mb-2">
                   Room {room.roomCode} · {room.players.length} / 8 Players
                 </Badge>
-                <h2 className="text-xl font-bold text-[#F5F0FF]">
+                <h2 className="text-xl font-bold text-[#F4F7FA]">
                   Imposter Room Lobby
                 </h2>
-                <p className="text-xs text-[#A69BBE]">
+                <p className="text-xs text-[#A6B3C5]">
                   Minimum 3 players, maximum 8 players (up to 3 imposters).
                 </p>
               </div>
@@ -527,7 +527,7 @@ export function ImposterGame({
                   return (
                     <div
                       key={`slot-${idx}`}
-                      className="rounded-xl border border-dashed border-[#302442] bg-[#110D20]/60 px-3 py-2.5 text-xs text-[#716783]"
+                      className="rounded-xl border border-dashed border-[#1E334D] bg-[#0D1523]/60 px-3 py-2.5 text-xs text-[#718096]"
                     >
                       Slot {idx + 1} · Open
                     </div>
@@ -536,21 +536,21 @@ export function ImposterGame({
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-1.5 rounded-xl border border-[#302442] bg-[#110D20] px-3 py-2.5"
+                    className="flex items-center justify-between gap-1.5 rounded-xl border border-[#1E334D] bg-[#0D1523] px-3 py-2.5"
                   >
-                    <span className="truncate text-xs font-semibold text-[#F5F0FF]">
+                    <span className="truncate text-xs font-semibold text-[#F4F7FA]">
                       {p.name}
                     </span>
-                    {p.isHost && <Crown className="h-3.5 w-3.5 text-[#A855F7] shrink-0" />}
+                    {p.isHost && <Crown className="h-3.5 w-3.5 text-[#00D6A0] shrink-0" />}
                   </div>
                 );
               })}
             </div>
 
             {isHost ? (
-              <div className="space-y-4 border-t border-[#302442] pt-5">
+              <div className="space-y-4 border-t border-[#1E334D] pt-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#A69BBE]">
+                  <span className="text-xs font-semibold text-[#A6B3C5]">
                     Imposters (Max {maxMpImposters} for {mpPlayerCount} players)
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -562,8 +562,8 @@ export function ImposterGame({
                         onClick={() => setMpImposterCount(num)}
                         className={`h-8 w-8 rounded-lg border text-xs font-bold cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                           effectiveMpImposters === num
-                            ? "border-[#A855F7] bg-[#A855F7] text-white"
-                            : "border-[#302442] bg-[#110D20] text-[#A69BBE]"
+                            ? "border-[#00D6A0] bg-[#00D6A0] text-[#080D16]"
+                            : "border-[#1E334D] bg-[#0D1523] text-[#A6B3C5]"
                         }`}
                       >
                         {num}
@@ -576,7 +576,7 @@ export function ImposterGame({
                   type="button"
                   onClick={startMpRound}
                   disabled={room.players.length < 3}
-                  className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] text-sm font-bold text-white disabled:opacity-45 cursor-pointer"
+                  className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] text-sm font-bold text-[#080D16] disabled:opacity-45 cursor-pointer"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   <span>
@@ -587,7 +587,7 @@ export function ImposterGame({
                 </button>
               </div>
             ) : (
-              <p className="text-center text-xs text-[#A69BBE] border-t border-[#302442] pt-4">
+              <p className="text-center text-xs text-[#A6B3C5] border-t border-[#1E334D] pt-4">
                 Waiting for the host to start the Imposter round...
               </p>
             )}
@@ -618,7 +618,7 @@ export function ImposterGame({
             if (!open) setMpRevealOpen(false);
           }}
         >
-          <DialogContent className="max-w-sm border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-5">
+          <DialogContent className="max-w-sm border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-5">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/15 text-rose-400">
               <ShieldAlert className="h-7 w-7" />
             </div>
@@ -627,25 +627,25 @@ export function ImposterGame({
               <DialogTitle className="text-2xl font-black text-center">
                 Imposter Revealed!
               </DialogTitle>
-              <DialogDescription className="text-xs text-center text-[#A69BBE]">
+              <DialogDescription className="text-xs text-center text-[#A6B3C5]">
                 Majority vote reached ({votes.length} / {requiredVotes}).
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-3 rounded-xl border border-[#302442] bg-[#110D20] p-4">
+            <div className="space-y-3 rounded-xl border border-[#1E334D] bg-[#0D1523] p-4">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+                <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
                   The Imposter{imposterNames.length > 1 ? "s were" : " was"}
                 </p>
                 <p className="text-lg font-black text-rose-400 mt-0.5">
                   {imposterNames.join(", ") || "Unknown"}
                 </p>
               </div>
-              <div className="border-t border-[#302442] pt-2.5">
-                <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+              <div className="border-t border-[#1E334D] pt-2.5">
+                <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
                   Secret Word ({mpRound?.wordEntry.topic})
                 </p>
-                <p className="text-base font-bold text-[#35C98A] mt-0.5">
+                <p className="text-base font-bold text-[#00D6A0] mt-0.5">
                   {mpRound?.wordEntry.word}
                 </p>
               </div>
@@ -656,7 +656,7 @@ export function ImposterGame({
                 <button
                   type="button"
                   onClick={startMpRound}
-                  className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#A855F7] px-4 text-sm font-semibold text-white hover:bg-[#8B5CF6] cursor-pointer"
+                  className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#00D6A0] px-4 text-sm font-semibold text-[#080D16] hover:bg-[#00C8D7] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>New Round</span>
@@ -665,7 +665,7 @@ export function ImposterGame({
               <button
                 type="button"
                 onClick={onExitGame}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#302442] bg-[#110D20] px-4 text-sm font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#1E334D] bg-[#0D1523] px-4 text-sm font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Exit</span>
@@ -681,25 +681,25 @@ export function ImposterGame({
   if (localStage === "setup") {
     return (
       <div className="mx-auto w-full max-w-2xl">
-        <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-7 space-y-6 shadow-2xl">
+        <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 sm:p-7 space-y-6 shadow-2xl">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#302442] bg-[#110D20] px-3.5 py-1.5 text-xs font-semibold text-[#C4A7FF]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#1E334D] bg-[#0D1523] px-3.5 py-1.5 text-xs font-semibold text-[#70F0C4]">
               <Monitor className="h-3.5 w-3.5" />
               <span>Single Device · 3 to 15 Players</span>
             </span>
-            <span className="text-xs text-[#A69BBE]">
+            <span className="text-xs text-[#A6B3C5]">
               {IMPOSTER_WORDS.length} secret words
             </span>
           </div>
 
           {/* Player Count & Imposter Count Controls */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-[#302442] bg-[#110D20] p-4 space-y-3">
+            <div className="rounded-xl border border-[#1E334D] bg-[#0D1523] p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                   Players (3–15)
                 </span>
-                <span className="text-xl font-black text-[#F5F0FF]">
+                <span className="text-xl font-black text-[#F4F7FA]">
                   {playerCount}
                 </span>
               </div>
@@ -707,7 +707,7 @@ export function ImposterGame({
                 <button
                   type="button"
                   onClick={() => setPlayerCount((c) => Math.max(3, c - 1))}
-                  className="h-9 w-11 rounded-lg border border-[#302442] bg-[#17102B] text-base font-bold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+                  className="h-9 w-11 rounded-lg border border-[#1E334D] bg-[#101B2B] text-base font-bold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
                 >
                   −
                 </button>
@@ -717,21 +717,21 @@ export function ImposterGame({
                   max={15}
                   value={playerCount}
                   onChange={(e) => setPlayerCount(Number(e.target.value))}
-                  className="flex-1 accent-[#A855F7] cursor-pointer"
+                  className="flex-1 accent-[#00D6A0] cursor-pointer"
                 />
                 <button
                   type="button"
                   onClick={() => setPlayerCount((c) => Math.min(15, c + 1))}
-                  className="h-9 w-11 rounded-lg border border-[#302442] bg-[#17102B] text-base font-bold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+                  className="h-9 w-11 rounded-lg border border-[#1E334D] bg-[#101B2B] text-base font-bold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#302442] bg-[#110D20] p-4 space-y-3">
+            <div className="rounded-xl border border-[#1E334D] bg-[#0D1523] p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                   Imposters (Max {maxLocalImposters})
                 </span>
                 <span className="text-xl font-black text-rose-400">
@@ -748,14 +748,14 @@ export function ImposterGame({
                     className={`h-9 w-10 rounded-lg border text-xs font-bold cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
                       effectiveLocalImposters === num
                         ? "border-rose-500 bg-rose-600 text-white"
-                        : "border-[#302442] bg-[#17102B] text-[#A69BBE] hover:text-white"
+                        : "border-[#1E334D] bg-[#101B2B] text-[#A6B3C5] hover:text-white"
                     }`}
                   >
                     {num}
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-[#716783]">
+              <p className="text-[11px] text-[#718096]">
                 {playerCount - effectiveLocalImposters} Crewmates ·{" "}
                 {effectiveLocalImposters} Imposter
                 {effectiveLocalImposters > 1 ? "s" : ""}
@@ -765,7 +765,7 @@ export function ImposterGame({
 
           {/* Editable Player Names */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
               Player Names
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1">
@@ -790,7 +790,7 @@ export function ImposterGame({
           <button
             type="button"
             onClick={startLocalRound}
-            className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] text-sm font-bold text-white shadow-lg shadow-[#A855F7]/25 hover:brightness-110 cursor-pointer"
+            className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] text-sm font-bold text-[#080D16] shadow-lg shadow-[#00D6A0]/25 hover:brightness-110 cursor-pointer"
           >
             <Play className="h-4 w-4 fill-current" />
             <span>Start Game &amp; Deal Secret Cards</span>
@@ -830,7 +830,7 @@ export function ImposterGame({
           type="button"
           disabled={!hasPeekedCurrent}
           onClick={handleContinueNextPlayer}
-          className="w-full inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] text-sm font-bold text-white shadow-lg shadow-[#A855F7]/20 transition-all hover:brightness-110 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] text-sm font-bold text-[#080D16] shadow-lg shadow-[#00D6A0]/20 transition-all hover:brightness-110 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
         >
           {nextName ? `Continue to ${nextName}` : "Finish Role Reveal"}
         </button>
@@ -845,16 +845,16 @@ export function ImposterGame({
 
   return (
     <div className="mx-auto w-full max-w-lg">
-      <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-8 text-center space-y-6 shadow-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A855F7]/40 bg-[#A855F7]/15 text-[#C4A7FF]">
+      <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 sm:p-8 text-center space-y-6 shadow-2xl">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#00D6A0]/40 bg-[#00D6A0]/15 text-[#70F0C4]">
           <Users className="h-7 w-7" />
         </div>
 
         <div className="space-y-1.5">
-          <h2 className="text-2xl font-black text-[#F5F0FF]">
+          <h2 className="text-2xl font-black text-[#F4F7FA]">
             Discuss &amp; Find the Imposter!
           </h2>
-          <p className="text-xs sm:text-sm text-[#A69BBE]">
+          <p className="text-xs sm:text-sm text-[#A6B3C5]">
             Take turns saying one clue related to the secret word, then vote out who seems suspicious.
           </p>
         </div>
@@ -863,7 +863,7 @@ export function ImposterGame({
           {localRound?.players.map((name, i) => (
             <span
               key={i}
-              className="rounded-lg border border-[#302442] bg-[#110D20] px-3 py-1.5 text-xs font-semibold text-[#F5F0FF]"
+              className="rounded-lg border border-[#1E334D] bg-[#0D1523] px-3 py-1.5 text-xs font-semibold text-[#F4F7FA]"
             >
               {name}
             </span>
@@ -874,7 +874,7 @@ export function ImposterGame({
           <button
             type="button"
             onClick={() => setLocalRevealOpen(true)}
-            className="flex-1 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-bold text-white hover:bg-rose-500 cursor-pointer"
+            className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-bold text-white hover:bg-rose-500 cursor-pointer"
           >
             <ShieldAlert className="h-4 w-4" />
             <span>Reveal Imposter</span>
@@ -883,7 +883,7 @@ export function ImposterGame({
           <button
             type="button"
             onClick={() => setLocalStage("setup")}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#302442] bg-[#110D20] px-5 text-sm font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#1E334D] bg-[#0D1523] px-5 text-sm font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
             <span>New Round</span>
@@ -893,7 +893,7 @@ export function ImposterGame({
 
       {/* Reveal Imposter Popup Dialog */}
       <Dialog open={localRevealOpen} onOpenChange={setLocalRevealOpen}>
-        <DialogContent className="max-w-sm border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-5">
+        <DialogContent className="max-w-sm border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-5">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/15 text-rose-400">
             <ShieldAlert className="h-7 w-7" />
           </div>
@@ -902,25 +902,25 @@ export function ImposterGame({
             <DialogTitle className="text-2xl font-black text-center">
               Imposter Revealed!
             </DialogTitle>
-            <DialogDescription className="text-xs text-center text-[#A69BBE]">
+            <DialogDescription className="text-xs text-center text-[#A6B3C5]">
               Here is who tried to blend in this round.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 rounded-xl border border-[#302442] bg-[#110D20] p-4">
+          <div className="space-y-3 rounded-xl border border-[#1E334D] bg-[#0D1523] p-4">
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+              <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
                 Imposter{imposterNames.length > 1 ? "s" : ""}
               </p>
               <p className="text-lg font-black text-rose-400 mt-0.5">
                 {imposterNames.join(", ")}
               </p>
             </div>
-            <div className="border-t border-[#302442] pt-2.5">
-              <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+            <div className="border-t border-[#1E334D] pt-2.5">
+              <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
                 Secret Word ({localRound?.wordEntry.topic})
               </p>
-              <p className="text-base font-bold text-[#35C98A] mt-0.5">
+              <p className="text-base font-bold text-[#00D6A0] mt-0.5">
                 {localRound?.wordEntry.word}
               </p>
             </div>
@@ -930,7 +930,7 @@ export function ImposterGame({
             <button
               type="button"
               onClick={startLocalRound}
-              className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#A855F7] px-4 text-sm font-semibold text-white hover:bg-[#8B5CF6] cursor-pointer"
+              className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#00D6A0] px-4 text-sm font-semibold text-[#080D16] hover:bg-[#00C8D7] cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Play Again</span>
@@ -938,7 +938,7 @@ export function ImposterGame({
             <button
               type="button"
               onClick={onExitGame}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#302442] bg-[#110D20] px-4 text-sm font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#1E334D] bg-[#0D1523] px-4 text-sm font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span>Exit</span>

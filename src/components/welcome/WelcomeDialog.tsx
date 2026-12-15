@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Gamepad2, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useVisitor } from "@/components/providers/VisitorProvider";
+import { GameHubLogo } from "@/components/layout/GameHubLogo";
 
 export function WelcomeDialog() {
   const {
@@ -59,43 +60,31 @@ export function WelcomeDialog() {
         onEscapeKeyDown={(e) => {
           if (!hasSubmittedThisVisit) e.preventDefault();
         }}
-        className="max-w-md border-[#302442] bg-[#110D20] p-0 overflow-hidden"
+        className="max-w-md border-white/12 bg-[#0D1523]/95 p-0 overflow-hidden"
       >
         <div className="relative p-7 sm:p-8 space-y-6">
-          <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-72 rounded-full bg-[#A855F7]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-72 rounded-full bg-gradient-to-r from-[#00D6A0]/20 to-[#246BFD]/20 blur-3xl" />
 
-          <div className="relative flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#A855F7] to-[#8B5CF6] text-[#F5F0FF] shadow-lg shadow-[#A855F7]/25">
-                <Gamepad2 className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-base font-black tracking-tight text-[#F5F0FF]">
-                  GAMEHUB
-                </p>
-                <p className="text-[10px] font-bold tracking-[0.22em] text-[#C4A7FF]">
-                  PLAY YOUR WAY.
-                </p>
-              </div>
-            </div>
+          <div className="relative">
+            <GameHubLogo showTagline size="lg" />
           </div>
 
           <form onSubmit={handleSubmit} className="relative space-y-5">
             <DialogHeader className="space-y-1.5">
-              <DialogTitle className="text-2xl font-bold text-[#F5F0FF]">
-                {isReturningVisitor ? "Welcome back, player" : "Enter the arena"}
+              <DialogTitle className="font-heading text-2xl font-bold text-[#F4F7FA]">
+                {isReturningVisitor ? "Welcome back, player" : "Ready to play?"}
               </DialogTitle>
-              <DialogDescription className="text-sm text-[#A69BBE]">
+              <DialogDescription className="text-sm text-[#A6B3C5]">
                 {isReturningVisitor
                   ? "Confirm your player name for this session or enter a new tag below."
-                  : "Pick a display name to personalize your launcher. No account required."}
+                  : "Pick a display name to personalize GameHub. No account required."}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-2">
               <label
                 htmlFor="visitor-name-input"
-                className="block text-xs font-semibold uppercase tracking-wider text-[#A69BBE]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]"
               >
                 Player Name
               </label>
@@ -109,19 +98,19 @@ export function WelcomeDialog() {
                   if (error) setError("");
                 }}
                 placeholder={previousSavedName || "Enter your player name"}
-                className="h-11 bg-[#0B0718] border-[#302442] text-sm"
+                className="h-11"
               />
               {error ? (
-                <p className="text-xs font-medium text-[#F16B80]">{error}</p>
+                <p className="text-xs font-medium text-[#FB7185]">{error}</p>
               ) : previousSavedName ? (
-                <p className="text-xs text-[#716783]">
+                <p className="text-xs text-[#718096]">
                   Last used name shown as placeholder. Type to continue.
                 </p>
               ) : null}
             </div>
 
             <Button type="submit" size="lg" className="w-full gap-2">
-              <span>Continue</span>
+              <span>Let&apos;s Play</span>
               <ArrowRight className="h-4 w-4" />
             </Button>
           </form>

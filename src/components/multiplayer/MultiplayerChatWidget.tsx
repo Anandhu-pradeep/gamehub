@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { MessageCircle, Send, X as CloseIcon } from "lucide-react";
+import { ChevronLeft, MessageCircle, Send, X as CloseIcon } from "lucide-react";
 import { useMultiplayer } from "@/components/providers/MultiplayerProvider";
+import { cn } from "@/lib/utils";
 
 export interface MultiplayerChatPayload {
   id: string;
@@ -15,30 +16,38 @@ export interface MultiplayerChatPayload {
 const QUICK_PHRASES = ["GG!", "Nice move!", "Ready!", "Let's start!"];
 
 interface MultiplayerChatWidgetProps {
-  /**
-   * When true (e.g. Tic Tac Toe which displays left/right bubbles beside player cards),
-   * the widget provides the Chat button & composer without duplicating toast bubbles.
-   */
   hideBubbles?: boolean;
+  className?: string;
 }
 
 export function MultiplayerChatWidget({
   hideBubbles = false,
+  className,
 }: MultiplayerChatWidgetProps) {
   const { room, playerId, playerName, emitGameEvent, subscribeGameEvents } =
     useMultiplayer();
 
   const [open, setOpen] = useState(false);
+  const [hasUnread, setHasUnread] = useState(false);
   const [input, setInput] = useState("");
   const [bubbles, setBubbles] = useState<MultiplayerChatPayload[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const seqRef = useRef(0);
+  const openRef = useRef(open);
+
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
 
   const addEphemeralBubble = useCallback((msg: MultiplayerChatPayload) => {
     setBubbles((prev) => {
       const filtered = prev.filter((b) => b.id !== msg.id);
-      return [...filtered.slice(-3), msg];
+      return [...filtered.slice(-2), msg];
     });
+
+    if (!openRef.current) {
+      setHasUnread(true);
+    }
 
     const existing = timersRef.current.get(msg.id);
     if (existing) clearTimeout(existing);
@@ -101,6 +110,7 @@ export function MultiplayerChatWidget({
 
     setInput("");
     setOpen(false);
+    setHasUnread(false);
     emitGameEvent("chat:message", payload);
   };
 
@@ -110,16 +120,16 @@ export function MultiplayerChatWidget({
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
-      {/* Ephemeral 5-second Bubbles (Full Wrapped Text) */}
+    <>
+      {/* Ephemeral 5-second Bubbles positioned cleanly near top-right without blocking the board */}
       {!hideBubbles && bubbles.length > 0 && (
-        <div className="flex flex-col items-end gap-2 max-w-[280px] sm:max-w-xs">
+        <div className="pointer-events-none fixed top-14 right-3 z-40 flex flex-col items-end gap-1.5 max-w-[260px] sm:max-w-xs">
           {bubbles.map((b) => (
             <div
               key={b.id}
-              className="w-max max-w-[270px] sm:max-w-xs rounded-xl border border-[#A855F7]/60 bg-[#17102B]/95 px-3.5 py-2.5 text-left text-xs text-[#F5F0FF] shadow-xl backdrop-blur-md"
+              className="w-max max-w-[250px] sm:max-w-xs rounded-[14px] border border-[#00D6A0]/45 bg-[#101B2B]/95 px-3 py-2 text-left text-xs text-[#F4F7FA] shadow-xl backdrop-blur-md"
             >
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#C4A7FF] mb-0.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#00D6A0] mb-0.5">
                 {b.senderName}
               </p>
               <p className="whitespace-normal break-words leading-relaxed">
@@ -130,66 +140,80 @@ export function MultiplayerChatWidget({
         </div>
       )}
 
-      {/* Compact Quick Composer */}
-      {open && (
-        <div className="w-72 rounded-2xl border border-[#302442] bg-[#17102B] p-3.5 shadow-2xl space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#F5F0FF]">
-              Room Chat (5s)
-            </span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close chat"
-              className="rounded p-0.5 text-[#A69BBE] hover:text-[#F5F0FF] cursor-pointer"
-            >
-              <CloseIcon className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {QUICK_PHRASES.map((phrase) => (
-              <button
-                key={phrase}
-                type="button"
-                onClick={() => sendMessage(phrase)}
-                className="rounded-md border border-[#302442] bg-[#110D20] px-2 py-1 text-[11px] font-medium text-[#F5F0FF] hover:border-[#A855F7]/60 hover:bg-[#21183A] cursor-pointer"
-              >
-                {phrase}
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={handleSubmit} className="flex items-center gap-2">
-            <input
-              autoFocus
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={140}
-              placeholder="Type message..."
-              className="h-9 flex-1 rounded-lg border border-[#302442] bg-[#0B0718] px-3 text-xs text-[#F5F0FF] placeholder:text-[#716783] focus:border-[#A855F7] focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#A855F7] text-white hover:bg-[#8B5CF6] cursor-pointer"
-            >
-              <Send className="h-3.5 w-3.5" />
-            </button>
-          </form>
-        </div>
-      )}
-
-      {/* Simple Bottom-Right Chat Trigger */}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Open multiplayer chat"
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-4 text-xs font-bold text-[#F5F0FF] shadow-lg shadow-[#A855F7]/25 transition-transform hover:scale-105 cursor-pointer"
+      {/* Hidden Right-Side Edge Handle + Touch Popup Composer */}
+      <div
+        className={cn(
+          "fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center",
+          className
+        )}
       >
-        <MessageCircle className="h-4 w-4" />
-        <span>Chat</span>
-      </button>
-    </div>
+        {open ? (
+          <div className="mr-3 w-[min(calc(100vw-1.5rem),20rem)] rounded-[20px] border border-white/15 bg-[#0D1523]/96 p-4 shadow-2xl shadow-black/70 backdrop-blur-xl space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 font-heading text-xs font-bold text-[#F4F7FA]">
+                <MessageCircle className="h-3.5 w-3.5 text-[#00D6A0]" />
+                <span>Room Chat (5s)</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close chat"
+                className="rounded-lg p-1 text-[#A6B3C5] hover:bg-[#142638] hover:text-[#F4F7FA] cursor-pointer"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_PHRASES.map((phrase) => (
+                <button
+                  key={phrase}
+                  type="button"
+                  onClick={() => sendMessage(phrase)}
+                  className="rounded-[10px] border border-white/10 bg-[#101B2B] px-2.5 py-1 text-[11px] font-medium text-[#F4F7FA] hover:border-[#00D6A0]/45 hover:bg-[#142638] cursor-pointer"
+                >
+                  {phrase}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleSubmit} className="flex items-center gap-2">
+              <input
+                autoFocus
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={140}
+                placeholder="Type message..."
+                className="h-10 flex-1 rounded-[10px] border border-white/12 bg-[#080D16] px-3 text-xs text-[#F4F7FA] placeholder:text-[#718096] focus:border-[#00D6A0] focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Send message"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#00D6A0] to-[#00C8D7] text-[#080D16] hover:brightness-110 cursor-pointer"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true);
+              setHasUnread(false);
+            }}
+            aria-label="Open multiplayer chat"
+            title="Room Chat"
+            className="group relative flex flex-col items-center justify-center gap-1 rounded-l-[14px] border border-r-0 border-[#00D6A0]/40 bg-[#101B2B]/85 px-1.5 py-3 text-[#00D6A0] shadow-lg shadow-black/50 backdrop-blur-xl transition-all hover:bg-[#142638] hover:px-2.5 cursor-pointer"
+          >
+            {hasUnread && (
+              <span className="absolute left-1 top-1.5 h-2 w-2 rounded-full bg-[#00D6A0] animate-pulse" />
+            )}
+            <ChevronLeft className="h-3.5 w-3.5 text-[#A6B3C5] group-hover:text-[#00D6A0]" />
+            <MessageCircle className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+    </>
   );
 }

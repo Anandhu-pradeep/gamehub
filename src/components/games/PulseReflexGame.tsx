@@ -110,8 +110,8 @@ export function PulseReflexGame({
   };
 
   return (
-    <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#302442] pb-4">
+    <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-5 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E334D] pb-4">
         <div className="flex items-center gap-2.5">
           {isMultiplayer ? (
             <Badge variant="green" className="gap-1.5">
@@ -129,7 +129,7 @@ export function PulseReflexGame({
         <div className="flex items-center gap-2">
           {!isMultiplayer && (
             <Button variant="secondary" size="sm" onClick={onOpenFriends}>
-              <Users className="h-3.5 w-3.5 text-[#C4A7FF]" />
+              <Users className="h-3.5 w-3.5 text-[#70F0C4]" />
               <span>Challenge Friends</span>
             </Button>
           )}
@@ -152,33 +152,33 @@ export function PulseReflexGame({
 
       {/* Stats Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl border border-[#302442] bg-[#0B0718] px-4 py-2.5">
-          <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+        <div className="rounded-xl border border-[#1E334D] bg-[#080D16] px-4 py-2.5">
+          <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
             Player
           </p>
-          <p className="truncate text-sm font-bold text-[#F5F0FF]">{localName}</p>
+          <p className="truncate text-sm font-bold text-[#F4F7FA]">{localName}</p>
         </div>
-        <div className="rounded-xl border border-[#302442] bg-[#0B0718] px-4 py-2.5">
-          <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+        <div className="rounded-xl border border-[#1E334D] bg-[#080D16] px-4 py-2.5">
+          <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
             Targets Locked
           </p>
-          <p className="text-xl font-black text-[#C4A7FF]">{score}</p>
+          <p className="text-xl font-black text-[#70F0C4]">{score}</p>
         </div>
-        <div className="col-span-2 sm:col-span-1 rounded-xl border border-[#302442] bg-[#0B0718] px-4 py-2.5">
-          <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+        <div className="col-span-2 sm:col-span-1 rounded-xl border border-[#1E334D] bg-[#080D16] px-4 py-2.5">
+          <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
             Timer
           </p>
-          <p className="text-xl font-black text-[#A855F7]">{timeLeft}s</p>
+          <p className="text-xl font-black text-[#00D6A0]">{timeLeft}s</p>
         </div>
       </div>
 
       {/* Arena Box */}
-      <div className="relative h-72 sm:h-80 w-full overflow-hidden rounded-xl border border-[#302442] bg-[#0B0718] select-none">
+      <div className="relative h-72 sm:h-80 w-full overflow-hidden rounded-xl border border-[#1E334D] bg-[#080D16] select-none">
         <div
           className="absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "radial-gradient(circle at center, #302442 1px, transparent 1px)",
+              "radial-gradient(circle at center, #1E334D 1px, transparent 1px)",
             backgroundSize: "24px 24px",
           }}
         />
@@ -190,19 +190,19 @@ export function PulseReflexGame({
             onClick={handleHitTarget}
             aria-label="Lock target"
             style={{ left: `${target.x}%`, top: `${target.y}%` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#A855F7] bg-[#A855F7]/20 text-[#A855F7] shadow-lg shadow-[#A855F7]/30 transition-transform active:scale-90 cursor-crosshair"
+            className="absolute -translate-x-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#00D6A0] bg-[#00D6A0]/20 text-[#00D6A0] shadow-lg shadow-[#00D6A0]/30 transition-transform active:scale-90 cursor-crosshair"
           >
-            <span className="h-4 w-4 rounded-full bg-[#A855F7]" />
+            <span className="h-4 w-4 rounded-full bg-[#00D6A0]" />
           </button>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
-            <Trophy className="h-8 w-8 text-[#C4A7FF]" />
-            <p className="text-base font-bold text-[#F5F0FF]">
+            <Trophy className="h-8 w-8 text-[#70F0C4]" />
+            <p className="text-base font-bold text-[#F4F7FA]">
               {timeLeft === 0
                 ? `Round Complete — ${score} Targets Locked!`
                 : "Ready inside the Reflex Chamber"}
             </p>
-            <p className="text-xs text-[#A69BBE]">
+            <p className="text-xs text-[#A6B3C5]">
               Click targets as fast as possible before the 20-second timer expires.
             </p>
           </div>
@@ -211,18 +211,18 @@ export function PulseReflexGame({
 
       {/* Live Room Standings */}
       {isMultiplayer && room && (
-        <div className="rounded-xl border border-[#302442] bg-[#0B0718] p-4 space-y-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+        <div className="rounded-xl border border-[#1E334D] bg-[#080D16] p-4 space-y-2.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
             Live Room Standings
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {room.players.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between rounded-lg border border-[#302442] bg-[#17102B] px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-lg border border-[#1E334D] bg-[#101B2B] px-3 py-2 text-xs"
               >
-                <span className="font-semibold text-[#F5F0FF]">{p.name}</span>
-                <span className="font-mono font-bold text-[#C4A7FF]">
+                <span className="font-semibold text-[#F4F7FA]">{p.name}</span>
+                <span className="font-mono font-bold text-[#70F0C4]">
                   {scoresByPlayer[p.id] ?? 0} hits
                 </span>
               </div>

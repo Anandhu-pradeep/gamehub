@@ -42,9 +42,9 @@ export function PlayingCard({
         isNew
           ? "border-rose-400 shadow-lg shadow-rose-500/35 ring-2 ring-rose-400/50"
           : playable
-            ? "border-[#A855F7] shadow-lg shadow-[#A855F7]/30 ring-2 ring-[#A855F7]/40"
+            ? "border-[#00D6A0] shadow-lg shadow-[#00D6A0]/30 ring-2 ring-[#00D6A0]/40"
             : isAceSpades
-              ? "border-[#C4A7FF]"
+              ? "border-[#70F0C4]"
               : "border-[#CBD5E1]"
       } ${dimmed ? "opacity-45 grayscale-[35%]" : ""}`}
     >
@@ -118,7 +118,7 @@ export function PlayingCard({
           {cardInner}
         </motion.button>
         {labelBelow && (
-          <span className="max-w-[72px] truncate text-[10px] font-semibold text-[#A69BBE]">
+          <span className="max-w-[72px] truncate text-[10px] font-semibold text-[#A6B3C5]">
             {labelBelow}
           </span>
         )}
@@ -137,7 +137,7 @@ export function PlayingCard({
     >
       {cardInner}
       {labelBelow && (
-        <span className="max-w-[78px] truncate rounded bg-[#0B0718]/85 px-1.5 py-0.5 text-[10px] font-semibold text-[#F5F0FF]">
+        <span className="max-w-[78px] truncate rounded bg-[#080D16]/85 px-1.5 py-0.5 text-[10px] font-semibold text-[#F4F7FA]">
           {labelBelow}
         </span>
       )}
@@ -157,9 +157,9 @@ export function CardBackFan({ count }: { count: number }) {
           layout
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="h-6 w-4 rounded-[3px] border border-[#A855F7]/60 bg-gradient-to-br from-[#2E1A5B] to-[#110D20] shadow-sm flex items-center justify-center"
+          className="h-6 w-4 rounded-[3px] border border-[#00D6A0]/60 bg-gradient-to-br from-[#2E1A5B] to-[#0D1523] shadow-sm flex items-center justify-center"
         >
-          <span className="h-2 w-2 rounded-full bg-[#A855F7]/45" />
+          <span className="h-2 w-2 rounded-full bg-[#00D6A0]/45" />
         </motion.div>
       ))}
     </div>

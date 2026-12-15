@@ -269,11 +269,11 @@ export function StudioDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-[#0B0718] border-[#302442] p-0 overflow-hidden flex flex-col max-h-[88vh]">
+      <DialogContent className="max-w-2xl bg-[#080D16] border-[#1E334D] p-0 overflow-hidden flex flex-col max-h-[88vh]">
         {/* Header */}
-        <div className="shrink-0 border-b border-[#302442] bg-[#17102B] px-6 py-4 flex items-center justify-between pr-12">
+        <div className="shrink-0 border-b border-[#1E334D] bg-[#101B2B] px-6 py-4 flex items-center justify-between pr-12">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#A855F7]/15 border border-[#A855F7]/40 text-[#A855F7]">
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#00D6A0]/15 border border-[#00D6A0]/40 text-[#00D6A0]">
               <Gamepad2 className="h-5 w-5" />
               <Plus className="absolute right-1.5 top-1.5 h-2.5 w-2.5 stroke-[3]" />
             </div>
@@ -294,7 +294,7 @@ export function StudioDialog({
 
         <div className="flex-1 min-h-0 overflow-y-auto p-6">
           {checkingAuth ? (
-            <div className="flex items-center justify-center py-12 text-sm text-[#A69BBE] gap-2">
+            <div className="flex items-center justify-center py-12 text-sm text-[#A6B3C5] gap-2">
               <Loader2 className="h-4 w-4 animate-spin" />
               <span>Verifying studio session...</span>
             </div>
@@ -302,19 +302,19 @@ export function StudioDialog({
             /* Admin Password Screen */
             <form onSubmit={handleLogin} className="max-w-sm mx-auto py-4 space-y-4">
               <div className="flex flex-col items-center text-center space-y-2">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#17102B] border border-[#302442] text-[#A855F7]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#101B2B] border border-[#1E334D] text-[#00D6A0]">
                   <Lock className="h-5 w-5" />
                 </div>
-                <h3 className="text-base font-bold text-[#F5F0FF]">
+                <h3 className="text-base font-bold text-[#F4F7FA]">
                   Administrator Access Required
                 </h3>
-                <p className="text-xs text-[#A69BBE]">
+                <p className="text-xs text-[#A6B3C5]">
                   Enter the studio password configured in server environment variables.
                 </p>
               </div>
 
               {authError && (
-                <div className="flex items-start gap-2 rounded-lg border border-[#A855F7]/40 bg-[#A855F7]/10 px-3 py-2 text-xs text-[#F16B80]">
+                <div className="flex items-start gap-2 rounded-lg border border-[#00D6A0]/40 bg-[#00D6A0]/10 px-3 py-2 text-xs text-[#FB7185]">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{authError}</span>
                 </div>
@@ -340,14 +340,14 @@ export function StudioDialog({
           ) : (
             /* Authenticated Studio Interface */
             <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#17102B] p-1 border border-[#302442]">
+              <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#101B2B] p-1 border border-[#1E334D]">
                 <button
                   type="button"
                   onClick={() => setTab("publish")}
                   className={`rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     tab === "publish"
-                      ? "bg-[#21183A] text-[#F5F0FF] border border-white/10"
-                      : "text-[#A69BBE] hover:text-[#F5F0FF] border border-transparent"
+                      ? "bg-[#121E2E] text-[#F4F7FA] border border-white/10"
+                      : "text-[#A6B3C5] hover:text-[#F4F7FA] border border-transparent"
                   }`}
                 >
                   {editingId ? "Edit Game" : "Publish New Game"}
@@ -357,8 +357,8 @@ export function StudioDialog({
                   onClick={() => setTab("manage")}
                   className={`rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     tab === "manage"
-                      ? "bg-[#21183A] text-[#F5F0FF] border border-white/10"
-                      : "text-[#A69BBE] hover:text-[#F5F0FF] border border-transparent"
+                      ? "bg-[#121E2E] text-[#F4F7FA] border border-white/10"
+                      : "text-[#A6B3C5] hover:text-[#F4F7FA] border border-transparent"
                   }`}
                 >
                   Manage Catalogue ({games.length})
@@ -369,8 +369,8 @@ export function StudioDialog({
                 <div
                   className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs ${
                     statusMessage.type === "success"
-                      ? "border-[#C4A7FF]/40 bg-[#C4A7FF]/10 text-[#C4A7FF]"
-                      : "border-[#A855F7]/40 bg-[#A855F7]/10 text-[#F16B80]"
+                      ? "border-[#70F0C4]/40 bg-[#70F0C4]/10 text-[#70F0C4]"
+                      : "border-[#00D6A0]/40 bg-[#00D6A0]/10 text-[#FB7185]"
                   }`}
                 >
                   {statusMessage.type === "success" ? (
@@ -386,7 +386,7 @@ export function StudioDialog({
                 <form onSubmit={handleSubmitGame} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#A69BBE]">
+                      <label className="text-xs font-semibold text-[#A6B3C5]">
                         Game Title *
                       </label>
                       <Input
@@ -397,7 +397,7 @@ export function StudioDialog({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#A69BBE]">
+                      <label className="text-xs font-semibold text-[#A6B3C5]">
                         Author / Developer Name *
                       </label>
                       <Input
@@ -413,7 +413,7 @@ export function StudioDialog({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#A69BBE]">
+                      <label className="text-xs font-semibold text-[#A6B3C5]">
                         Game URL (HTTPS or /games/slug) *
                       </label>
                       <Input
@@ -424,7 +424,7 @@ export function StudioDialog({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#A69BBE]">
+                      <label className="text-xs font-semibold text-[#A6B3C5]">
                         Thumbnail Image URL *
                       </label>
                       <Input
@@ -440,7 +440,7 @@ export function StudioDialog({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#A69BBE]">
+                      <label className="text-xs font-semibold text-[#A6B3C5]">
                         Category *
                       </label>
                       <select
@@ -448,7 +448,7 @@ export function StudioDialog({
                         onChange={(e) =>
                           setForm({ ...form, category: e.target.value as GameCategory })
                         }
-                        className="flex h-10 w-full rounded-lg border border-[#302442] bg-[#0B0718] px-3 text-sm text-[#F5F0FF] focus:border-[#A855F7] focus:outline-none"
+                        className="flex h-10 w-full rounded-lg border border-[#1E334D] bg-[#080D16] px-3 text-sm text-[#F4F7FA] focus:border-[#00D6A0] focus:outline-none"
                       >
                         {GAME_CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
@@ -458,7 +458,7 @@ export function StudioDialog({
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#A69BBE]">
+                      <label className="text-xs font-semibold text-[#A6B3C5]">
                         Optional Tags (comma separated)
                       </label>
                       <Input
@@ -470,7 +470,7 @@ export function StudioDialog({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#A69BBE]">
+                    <label className="text-xs font-semibold text-[#A6B3C5]">
                       Game Description *
                     </label>
                     <Textarea
@@ -483,8 +483,8 @@ export function StudioDialog({
                     />
                   </div>
 
-                  <div className="flex flex-wrap gap-5 rounded-lg border border-[#302442] bg-[#17102B]/60 p-3.5">
-                    <label className="flex items-center gap-2.5 text-xs font-medium text-[#F5F0FF] cursor-pointer">
+                  <div className="flex flex-wrap gap-5 rounded-lg border border-[#1E334D] bg-[#101B2B]/60 p-3.5">
+                    <label className="flex items-center gap-2.5 text-xs font-medium text-[#F4F7FA] cursor-pointer">
                       <Checkbox
                         checked={isExternalUrl ? false : form.multiplayerSupport}
                         disabled={isExternalUrl}
@@ -495,14 +495,14 @@ export function StudioDialog({
                       <span>
                         Multiplayer Compatible
                         {isExternalUrl && (
-                          <span className="ml-1 text-[#A69BBE]">
+                          <span className="ml-1 text-[#A6B3C5]">
                             (internal verified games only)
                           </span>
                         )}
                       </span>
                     </label>
 
-                    <label className="flex items-center gap-2.5 text-xs font-medium text-[#F5F0FF] cursor-pointer">
+                    <label className="flex items-center gap-2.5 text-xs font-medium text-[#F4F7FA] cursor-pointer">
                       <Checkbox
                         checked={form.featured}
                         onCheckedChange={(checked) =>
@@ -514,7 +514,7 @@ export function StudioDialog({
                   </div>
 
                   {/* Required Terms and Conditions Declaration */}
-                  <div className="rounded-lg border border-[#302442] bg-[#17102B] p-3.5 space-y-2.5">
+                  <div className="rounded-lg border border-[#1E334D] bg-[#101B2B] p-3.5 space-y-2.5">
                     <label className="flex items-start gap-3 cursor-pointer">
                       <Checkbox
                         checked={form.acceptedTerms}
@@ -523,7 +523,7 @@ export function StudioDialog({
                         }
                         className="mt-0.5"
                       />
-                      <span className="text-xs leading-relaxed text-[#F5F0FF]/90">
+                      <span className="text-xs leading-relaxed text-[#F4F7FA]/90">
                         {TERMS_DECLARATION}
                       </span>
                     </label>
@@ -558,28 +558,28 @@ export function StudioDialog({
                   {games.map((game) => (
                     <div
                       key={game.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[#302442] bg-[#17102B] p-3"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#1E334D] bg-[#101B2B] p-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={game.thumbnailUrl}
                           alt={game.title}
-                          className="h-12 w-20 rounded-md object-cover bg-[#0B0718] shrink-0"
+                          className="h-12 w-20 rounded-md object-cover bg-[#080D16] shrink-0"
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <p className="truncate text-sm font-bold text-[#F5F0FF]">
+                            <p className="truncate text-sm font-bold text-[#F4F7FA]">
                               {game.title}
                             </p>
                             {game.featured && (
-                              <Star className="h-3.5 w-3.5 fill-[#A855F7] text-[#A855F7] shrink-0" />
+                              <Star className="h-3.5 w-3.5 fill-[#00D6A0] text-[#00D6A0] shrink-0" />
                             )}
                             {game.gameType === "external" && (
-                              <ExternalLink className="h-3 w-3 text-[#A69BBE] shrink-0" />
+                              <ExternalLink className="h-3 w-3 text-[#A6B3C5] shrink-0" />
                             )}
                           </div>
-                          <p className="truncate text-xs text-[#A69BBE]">
+                          <p className="truncate text-xs text-[#A6B3C5]">
                             {game.authorName} · {game.category}
                           </p>
                         </div>

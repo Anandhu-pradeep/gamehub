@@ -200,31 +200,31 @@ export function ParFlipRoleCard({
         {/* Front Face (Face-Down Card) */}
         <div
           style={{ backfaceVisibility: "hidden" }}
-          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#302442] bg-gradient-to-br from-[#1B1333] via-[#17102B] to-[#0B0718] p-4 sm:p-5 text-center shadow-2xl"
+          className="absolute inset-0 flex flex-col justify-between rounded-[20px] border border-white/12 bg-gradient-to-br from-[#142638] via-[#101B2B] to-[#080D16] p-4 sm:p-5 text-center shadow-2xl"
         >
-          <div className="flex items-center justify-between text-[11px] sm:text-xs text-[#A69BBE]">
-            <span>Round {roundNumber}</span>
-            <span className="font-semibold text-[#C4A7FF]">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs text-[#A6B3C5]">
+            <span className="font-stats">Round {roundNumber}</span>
+            <span className="font-semibold text-[#00D6A0]">
               Hover or Hold to Flip
             </span>
           </div>
 
           <div className="space-y-1.5 sm:space-y-2.5 my-auto">
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#F5F0FF]">
+            <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F4F7FA]">
               {playerName}
             </h2>
-            <div className="mx-auto flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-[#A855F7]/40 bg-[#A855F7]/15 text-[#C4A7FF]">
+            <div className="mx-auto flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-[12px] border border-[#00D6A0]/40 bg-[#00D6A0]/15 text-[#00D6A0]">
               <Eye className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <p className="text-xs sm:text-sm font-bold text-[#F5F0FF]">
+            <p className="text-xs sm:text-sm font-bold text-[#F4F7FA]">
               Secret Chit Assigned
             </p>
-            <p className="hidden sm:block text-xs text-[#A69BBE] max-w-xs mx-auto">
+            <p className="hidden sm:block text-xs text-[#A6B3C5] max-w-xs mx-auto">
               Hover (desktop) or press &amp; hold (mobile) to peek at your role card privately.
             </p>
           </div>
 
-          <div className="text-[10px] sm:text-[11px] text-[#716783]">
+          <div className="text-[10px] sm:text-[11px] text-[#718096]">
             Keep your role secret until the round resolves
           </div>
         </div>

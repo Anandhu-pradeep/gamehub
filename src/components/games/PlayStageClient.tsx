@@ -10,6 +10,7 @@ import { ImposterGame } from "@/game/imposter/ImposterGame";
 import { FindThePersonGame } from "@/game/find-the-person/FindThePersonGame";
 import { DonkeyMasterGame } from "@/game/donkey-master/DonkeyMasterGame";
 import { PoliceAndRobberGame } from "@/game/police-and-robber/PoliceAndRobberGame";
+import { BingoGame } from "@/game/bingo/BingoGame";
 import { GridDuelGame } from "@/components/games/GridDuelGame";
 import { PulseReflexGame } from "@/components/games/PulseReflexGame";
 import { MultiplayerChatWidget } from "@/components/multiplayer/MultiplayerChatWidget";
@@ -34,19 +35,23 @@ export function PlayStageClient({
   const [sessionNonce, setSessionNonce] = useState(0);
 
   const effectiveMode: "local" | "multiplayer" =
-    game.slug === "donkey-master" || game.slug === "police-and-robber"
+    game.slug === "donkey-master" ||
+    game.slug === "police-and-robber" ||
+    game.slug === "bingo"
       ? "multiplayer"
       : mode;
 
   const needsRoomForMp =
     effectiveMode === "multiplayer" &&
-    (game.slug === "police-and-robber" ||
+    (game.slug === "bingo" ||
+      game.slug === "police-and-robber" ||
       game.slug === "donkey-master" ||
       game.slug === "find-the-person" ||
       game.slug === "imposter" ||
       game.slug === "tic-tac");
 
   const isViewportLocked =
+    game.slug === "bingo" ||
     game.slug === "find-the-person" ||
     game.slug === "donkey-master" ||
     game.slug === "police-and-robber";
@@ -65,26 +70,26 @@ export function PlayStageClient({
         isViewportLocked
           ? "h-[100dvh] overflow-hidden"
           : "min-h-screen overflow-hidden"
-      } flex flex-col bg-[#0B0718] text-[#F5F0FF] relative`}
+      } flex flex-col bg-[#080D16] text-[#F4F7FA] relative`}
     >
       {/* Subtle ambient arena lighting */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-96 w-[640px] rounded-full bg-[#A855F7]/12 blur-3xl" />
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-96 w-[640px] rounded-full bg-gradient-to-r from-[#00D6A0]/12 via-[#00C8D7]/10 to-[#246BFD]/14 blur-3xl" />
 
       {/* Minimal Arena Header */}
-      <header className="relative z-10 shrink-0 border-b border-[#302442] bg-[#110D20]/85 backdrop-blur-xl">
+      <header className="relative z-10 shrink-0 border-b border-white/[0.08] bg-[#0D1523]/88 backdrop-blur-xl">
         <div
           className={`mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 ${
             isViewportLocked ? "h-12 max-w-[1440px]" : "h-16 max-w-5xl"
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#A855F7] to-[#8B5CF6] text-white shadow-md shadow-[#A855F7]/20">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#246BFD] via-[#00C8D7] to-[#00D6A0] text-[#080D16] shadow-md shadow-[#00D6A0]/15">
               <Gamepad2 className="h-4 w-4" />
             </span>
-            <span className="text-base sm:text-lg font-black tracking-tight text-[#F5F0FF] truncate">
+            <span className="font-heading text-base sm:text-lg font-extrabold tracking-tight text-[#F4F7FA] truncate">
               {game.title}
             </span>
-            <span className="hidden sm:inline-flex rounded-full border border-[#302442] bg-[#17102B] px-2.5 py-0.5 text-[11px] font-semibold text-[#C4A7FF]">
+            <span className="hidden sm:inline-flex rounded-full border border-[#00D6A0]/30 bg-[#00D6A0]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#00D6A0]">
               {effectiveMode === "multiplayer" ? "Multiplayer" : "Single Play"}
             </span>
           </div>
@@ -92,7 +97,7 @@ export function PlayStageClient({
           <button
             type="button"
             onClick={handleExitGame}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#F16B80]/40 bg-[#F16B80]/15 px-4 text-xs font-semibold text-[#F16B80] transition-colors hover:bg-[#F16B80]/25 cursor-pointer"
+            className="inline-flex h-9 items-center gap-2 rounded-[12px] border border-[#FB7185]/40 bg-[#FB7185]/12 px-4 text-xs font-semibold text-[#FB7185] transition-colors hover:bg-[#FB7185]/22 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Exit Game</span>
@@ -113,7 +118,9 @@ export function PlayStageClient({
           className={`w-full ${
             isViewportLocked
               ? "flex-1 min-h-0 flex flex-col mx-auto max-w-[1440px]"
-              : game.slug === "donkey-master" || game.slug === "police-and-robber"
+              : game.slug === "donkey-master" ||
+                  game.slug === "police-and-robber" ||
+                  game.slug === "bingo"
                 ? "max-w-6xl"
                 : "max-w-3xl"
           }`}
@@ -122,31 +129,31 @@ export function PlayStageClient({
             <ExitedPlayersBanner exitedPlayers={room.exitedPlayers} />
           )}
           {needsRoomForMp && !room ? (
-            <div className="mx-auto w-full max-w-md rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-8 text-center space-y-4 shadow-2xl">
+            <div className="mx-auto w-full max-w-md rounded-[22px] border border-white/10 bg-[#101B2B]/90 p-6 sm:p-8 text-center space-y-4 shadow-2xl backdrop-blur-xl">
               {isRestoring ? (
                 <>
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#A855F7]/40 bg-[#A855F7]/15 text-[#C4A7FF]">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#00D6A0]/40 bg-[#00D6A0]/15 text-[#00D6A0]">
                     <Loader2 className="h-6 w-6 animate-spin" />
                   </div>
                   <div className="space-y-1">
-                    <h2 className="text-lg font-bold text-[#F5F0FF]">
+                    <h2 className="font-heading text-lg font-bold text-[#F4F7FA]">
                       Reconnecting to Multiplayer Room...
                     </h2>
-                    <p className="text-xs text-[#A69BBE]">
+                    <p className="text-xs text-[#A6B3C5]">
                       Restoring your room session and active round state.
                     </p>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#F16B80]/40 bg-[#F16B80]/15 text-[#F16B80]">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#FB7185]">
                     <WifiOff className="h-6 w-6" />
                   </div>
                   <div className="space-y-1.5">
-                    <h2 className="text-lg font-bold text-[#F5F0FF]">
+                    <h2 className="font-heading text-lg font-bold text-[#F4F7FA]">
                       Multiplayer Room Disconnected
                     </h2>
-                    <p className="text-xs text-[#A69BBE]">
+                    <p className="text-xs text-[#A6B3C5]">
                       No active multiplayer room was found for this session. Create or join a room to play {game.title} online.
                     </p>
                   </div>
@@ -154,23 +161,25 @@ export function PlayStageClient({
                     <button
                       type="button"
                       onClick={() => router.replace(`/games/${game.slug}`)}
-                      className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-4 text-xs font-bold text-white hover:brightness-110 cursor-pointer"
+                      className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-5 text-sm font-bold text-[#080D16] hover:brightness-110 cursor-pointer"
                     >
-                      <Users className="h-3.5 w-3.5" />
+                      <Users className="h-4 w-4 shrink-0" />
                       <span>Create or Join Room</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleExitGame}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#302442] bg-[#110D20] px-4 text-xs font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+                      className="w-full sm:w-auto shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-white/10 bg-[#0D1523] px-5 text-sm font-semibold text-[#F4F7FA] hover:bg-[#142638] cursor-pointer"
                     >
-                      <LogOut className="h-3.5 w-3.5" />
+                      <LogOut className="h-4 w-4 shrink-0" />
                       <span>Exit</span>
                     </button>
                   </div>
                 </>
               )}
             </div>
+          ) : game.slug === "bingo" ? (
+            <BingoGame onExitGame={handleExitGame} />
           ) : game.slug === "police-and-robber" ? (
             <PoliceAndRobberGame onExitGame={handleExitGame} />
           ) : game.slug === "donkey-master" ? (
@@ -194,13 +203,13 @@ export function PlayStageClient({
             <PulseReflexGame onOpenFriends={() => router.push("/friends")} />
           ) : (
             <div className="text-center space-y-3">
-              <p className="text-lg font-bold text-[#F5F0FF]">
+              <p className="font-heading text-lg font-bold text-[#F4F7FA]">
                 {game.title} is not playable yet.
               </p>
               <button
                 type="button"
                 onClick={handleExitGame}
-                className="rounded-lg bg-[#A855F7] px-4 py-2 text-xs font-semibold text-white"
+                className="rounded-[12px] bg-gradient-to-r from-[#00D6A0] to-[#00C8D7] px-4 py-2 text-xs font-bold text-[#080D16] cursor-pointer"
               >
                 Back
               </button>

@@ -17,7 +17,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#070411]/85 backdrop-blur-md transition-opacity",
+      "fixed inset-0 z-50 bg-[#05080F]/80 backdrop-blur-md transition-opacity",
       className
     )}
     {...props}
@@ -36,14 +36,14 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[#302442] bg-[#17102B] p-6 text-[#F5F0FF] shadow-2xl shadow-black/75 focus:outline-none max-h-[90vh] overflow-y-auto",
+        "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[22px] border border-white/12 bg-[#0D1523]/95 p-6 text-[#F4F7FA] shadow-2xl shadow-black/75 backdrop-blur-xl focus:outline-none max-h-[90vh] overflow-y-auto",
         className
       )}
       {...props}
     >
       {children}
       {!hideCloseButton && (
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1.5 text-[#A69BBE] transition-colors hover:bg-[#21183A] hover:text-[#F5F0FF] focus:outline-none focus:ring-2 focus:ring-[#A855F7]">
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-[10px] p-1.5 text-[#A6B3C5] transition-colors hover:bg-[#142638] hover:text-[#F4F7FA] focus:outline-none focus:ring-2 focus:ring-[#00D6A0]">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
@@ -67,7 +67,10 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-xl font-bold tracking-tight text-[#F5F0FF]", className)}
+    className={cn(
+      "font-heading text-xl font-bold tracking-tight text-[#F4F7FA]",
+      className
+    )}
     {...props}
   />
 ));
@@ -79,7 +82,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-[#A69BBE]", className)}
+    className={cn("text-sm text-[#A6B3C5]", className)}
     {...props}
   />
 ));

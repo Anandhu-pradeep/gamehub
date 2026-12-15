@@ -136,10 +136,10 @@ export function PlayWithFriendsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl bg-[#0B0718] border-[#302442] p-0 overflow-hidden flex flex-col max-h-[88vh]">
-        <div className="shrink-0 border-b border-[#302442] bg-[#17102B] px-6 py-4 flex items-center justify-between pr-12">
+      <DialogContent className="max-w-xl bg-[#080D16] border-[#1E334D] p-0 overflow-hidden flex flex-col max-h-[88vh]">
+        <div className="shrink-0 border-b border-[#1E334D] bg-[#101B2B] px-6 py-4 flex items-center justify-between pr-12">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C4A7FF]/15 border border-[#C4A7FF]/40 text-[#C4A7FF]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#70F0C4]/15 border border-[#70F0C4]/40 text-[#70F0C4]">
               <Users className="h-5 w-5" />
             </div>
             <DialogHeader>
@@ -158,7 +158,7 @@ export function PlayWithFriendsDialog({
 
         <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
           {errorMessage && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-[#A855F7]/40 bg-[#A855F7]/10 px-3.5 py-2.5 text-xs text-[#F16B80]">
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#00D6A0]/40 bg-[#00D6A0]/10 px-3.5 py-2.5 text-xs text-[#FB7185]">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
@@ -166,7 +166,7 @@ export function PlayWithFriendsDialog({
 
           {!room ? (
             <>
-              <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#17102B] p-1 border border-[#302442]">
+              <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#101B2B] p-1 border border-[#1E334D]">
                 <button
                   type="button"
                   onClick={() => {
@@ -175,8 +175,8 @@ export function PlayWithFriendsDialog({
                   }}
                   className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     mode === "create"
-                      ? "bg-[#A855F7] text-white"
-                      : "text-[#A69BBE] hover:text-[#F5F0FF]"
+                      ? "bg-[#00D6A0] text-[#080D16]"
+                      : "text-[#A6B3C5] hover:text-[#F4F7FA]"
                   }`}
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
@@ -190,8 +190,8 @@ export function PlayWithFriendsDialog({
                   }}
                   className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     mode === "join"
-                      ? "bg-[#A855F7] text-white"
-                      : "text-[#A69BBE] hover:text-[#F5F0FF]"
+                      ? "bg-[#00D6A0] text-[#080D16]"
+                      : "text-[#A6B3C5] hover:text-[#F4F7FA]"
                   }`}
                 >
                   <LogIn className="h-3.5 w-3.5" />
@@ -202,7 +202,7 @@ export function PlayWithFriendsDialog({
               {mode === "create" ? (
                 <form onSubmit={handleCreate} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                       Your Display Name
                     </label>
                     <Input
@@ -214,13 +214,13 @@ export function PlayWithFriendsDialog({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                       Compatible Multiplayer Game
                     </label>
                     <select
                       value={effectiveSelectedSlug}
                       onChange={(e) => setSelectedSlug(e.target.value)}
-                      className="flex h-10 w-full rounded-lg border border-[#302442] bg-[#0B0718] px-3 text-sm text-[#F5F0FF] focus:border-[#A855F7] focus:outline-none"
+                      className="flex h-10 w-full rounded-lg border border-[#1E334D] bg-[#080D16] px-3 text-sm text-[#F4F7FA] focus:border-[#00D6A0] focus:outline-none"
                     >
                       {compatibleGames.map((g) => (
                         <option key={g.id} value={g.slug}>
@@ -242,7 +242,7 @@ export function PlayWithFriendsDialog({
               ) : (
                 <form onSubmit={handleJoin} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                       6-Digit Room Code
                     </label>
                     <Input
@@ -258,7 +258,7 @@ export function PlayWithFriendsDialog({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                       Your Display Name
                     </label>
                     <Input
@@ -284,12 +284,12 @@ export function PlayWithFriendsDialog({
             /* Active Multiplayer Room Lobby */
             <div className="space-y-5">
               {/* Prominent Room Code Box */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-[#302442] bg-[#17102B] p-4">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-[#1E334D] bg-[#101B2B] p-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-widest text-[#A69BBE]">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-[#A6B3C5]">
                     Room Code
                   </p>
-                  <p className="font-mono text-3xl font-black tracking-[0.22em] text-[#F5F0FF]">
+                  <p className="font-mono text-3xl font-black tracking-[0.22em] text-[#F4F7FA]">
                     {room.roomCode}
                   </p>
                 </div>
@@ -302,8 +302,8 @@ export function PlayWithFriendsDialog({
                 >
                   {copied ? (
                     <>
-                      <Check className="h-4 w-4 text-[#C4A7FF]" />
-                      <span className="text-[#C4A7FF]">Copied!</span>
+                      <Check className="h-4 w-4 text-[#70F0C4]" />
+                      <span className="text-[#70F0C4]">Copied!</span>
                     </>
                   ) : (
                     <>
@@ -317,7 +317,7 @@ export function PlayWithFriendsDialog({
               {/* Game Selection (Host Only) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                     Selected Game
                   </span>
                   <Badge variant={room.status === "playing" ? "green" : "muted"}>
@@ -329,7 +329,7 @@ export function PlayWithFriendsDialog({
                   <select
                     value={room.selectedGameSlug || effectiveSelectedSlug}
                     onChange={(e) => selectGame(e.target.value)}
-                    className="flex h-10 w-full rounded-lg border border-[#302442] bg-[#17102B] px-3 text-sm text-[#F5F0FF] focus:border-[#A855F7] focus:outline-none"
+                    className="flex h-10 w-full rounded-lg border border-[#1E334D] bg-[#101B2B] px-3 text-sm text-[#F4F7FA] focus:border-[#00D6A0] focus:outline-none"
                   >
                     {compatibleGames.map((g) => (
                       <option key={g.id} value={g.slug}>
@@ -338,8 +338,8 @@ export function PlayWithFriendsDialog({
                     ))}
                   </select>
                 ) : (
-                  <div className="flex items-center gap-2.5 rounded-lg border border-[#302442] bg-[#17102B] px-3.5 py-2.5 text-sm font-semibold text-[#F5F0FF]">
-                    <Gamepad2 className="h-4 w-4 text-[#A855F7]" />
+                  <div className="flex items-center gap-2.5 rounded-lg border border-[#1E334D] bg-[#101B2B] px-3.5 py-2.5 text-sm font-semibold text-[#F4F7FA]">
+                    <Gamepad2 className="h-4 w-4 text-[#00D6A0]" />
                     <span>{activeGame?.title || room.selectedGameSlug}</span>
                   </div>
                 )}
@@ -348,10 +348,10 @@ export function PlayWithFriendsDialog({
               {/* Connected Players */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                     Connected Players
                   </span>
-                  <span className="text-xs font-semibold text-[#C4A7FF]">
+                  <span className="text-xs font-semibold text-[#70F0C4]">
                     {room.players.length} / {room.maxPlayers}
                   </span>
                 </div>
@@ -362,15 +362,15 @@ export function PlayWithFriendsDialog({
                     return (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between rounded-lg border border-[#302442] bg-[#17102B] px-3 py-2.5"
+                        className="flex items-center justify-between rounded-lg border border-[#1E334D] bg-[#101B2B] px-3 py-2.5"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="h-2 w-2 rounded-full bg-[#C4A7FF] shrink-0" />
-                          <span className="truncate text-sm font-semibold text-[#F5F0FF]">
+                          <span className="h-2 w-2 rounded-full bg-[#70F0C4] shrink-0" />
+                          <span className="truncate text-sm font-semibold text-[#F4F7FA]">
                             {p.name}
                           </span>
                           {isSelf && (
-                            <span className="text-[10px] font-semibold uppercase text-[#A69BBE]">
+                            <span className="text-[10px] font-semibold uppercase text-[#A6B3C5]">
                               (You)
                             </span>
                           )}
@@ -388,7 +388,7 @@ export function PlayWithFriendsDialog({
               </div>
 
               {/* Footer Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#302442]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1E334D]">
                 <Button type="button" variant="ghost" size="sm" onClick={leaveRoom}>
                   <LogOut className="h-4 w-4" />
                   <span>Leave Room</span>
@@ -408,7 +408,7 @@ export function PlayWithFriendsDialog({
                     <span>Start Game</span>
                   </Button>
                 ) : (
-                  <p className="text-xs font-medium text-[#A69BBE]">
+                  <p className="text-xs font-medium text-[#A6B3C5]">
                     Waiting for host to launch the match...
                   </p>
                 )}

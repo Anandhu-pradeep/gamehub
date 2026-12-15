@@ -365,21 +365,21 @@ export function TicTacGame({
 
   return (
     <div className="mx-auto w-full max-w-lg">
-      {/* Midnight Purple Arena Card */}
-      <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-5 sm:p-7 shadow-2xl shadow-black/60 space-y-6">
+      {/* Midnight Emerald Arena Card */}
+      <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-5 sm:p-7 shadow-2xl shadow-black/60 space-y-6">
         {/* Top Row: Mode Pill + Play Again */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#302442] bg-[#110D20] px-3.5 py-1.5 text-xs font-semibold text-[#A69BBE]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#1E334D] bg-[#0D1523] px-3.5 py-1.5 text-xs font-semibold text-[#A6B3C5]">
             {isMp ? (
               <>
-                <Users className="h-3.5 w-3.5 text-[#35C98A]" />
+                <Users className="h-3.5 w-3.5 text-[#00D6A0]" />
                 <span>
                   Room {room?.roomCode} · {room?.players.length} Connected
                 </span>
               </>
             ) : (
               <>
-                <Monitor className="h-3.5 w-3.5 text-[#C4A7FF]" />
+                <Monitor className="h-3.5 w-3.5 text-[#70F0C4]" />
                 <span>Single Play · 2 Players (One Device)</span>
               </>
             )}
@@ -389,7 +389,7 @@ export function TicTacGame({
             type="button"
             onClick={handlePlayAgain}
             disabled={isMp && !isHost}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-[#F5F0FF] transition-all hover:brightness-110 disabled:opacity-45 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-3.5 py-2 text-xs font-semibold text-[#080D16] transition-all hover:brightness-110 disabled:opacity-45 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{isMp && !isHost ? "Host Resets" : "Play Again"}</span>
@@ -403,38 +403,38 @@ export function TicTacGame({
             {bubbleX && (
               <div
                 key={bubbleX.id}
-                className="absolute bottom-full mb-2.5 left-0 md:bottom-auto md:mb-0 md:left-auto md:right-full md:mr-7 md:top-1/2 md:-translate-y-1/2 z-30 w-56 sm:w-64 rounded-xl border border-[#A855F7]/70 bg-[#21183A] px-3.5 py-2.5 text-left text-xs text-[#F5F0FF] shadow-xl"
+                className="absolute bottom-full mb-2.5 left-0 md:bottom-auto md:mb-0 md:left-auto md:right-full md:mr-7 md:top-1/2 md:-translate-y-1/2 z-30 w-56 sm:w-64 rounded-xl border border-[#00D6A0]/70 bg-[#121E2E] px-3.5 py-2.5 text-left text-xs text-[#F4F7FA] shadow-xl"
               >
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#C4A7FF] mb-0.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#70F0C4] mb-0.5">
                   {xLabel}
                 </p>
                 <p className="whitespace-normal break-words leading-relaxed">
                   {bubbleX.text}
                 </p>
-                <span className="md:hidden absolute -bottom-1.5 left-5 h-3 w-3 rotate-45 border-r border-b border-[#A855F7]/70 bg-[#21183A]" />
-                <span className="hidden md:block absolute top-1/2 -translate-y-1/2 -right-1.5 h-3 w-3 rotate-45 border-t border-r border-[#A855F7]/70 bg-[#21183A]" />
+                <span className="md:hidden absolute -bottom-1.5 left-5 h-3 w-3 rotate-45 border-r border-b border-[#00D6A0]/70 bg-[#121E2E]" />
+                <span className="hidden md:block absolute top-1/2 -translate-y-1/2 -right-1.5 h-3 w-3 rotate-45 border-t border-r border-[#00D6A0]/70 bg-[#121E2E]" />
               </div>
             )}
             <div
               className={`rounded-xl border px-3 py-3 transition-all ${
                 winner === null && turn === "X"
-                  ? "border-[#A855F7] bg-[#A855F7]/15"
-                  : "border-[#302442] bg-[#110D20]"
+                  ? "border-[#00D6A0] bg-[#00D6A0]/15"
+                  : "border-[#1E334D] bg-[#0D1523]"
               }`}
             >
-              <p className="truncate text-xs font-bold text-[#C4A7FF]">
+              <p className="truncate text-xs font-bold text-[#70F0C4]">
                 X · {xLabel}
               </p>
-              <p className="text-2xl font-black mt-0.5 text-[#F5F0FF]">
+              <p className="text-2xl font-black mt-0.5 text-[#F4F7FA]">
                 {scores.X}
               </p>
             </div>
           </div>
 
           {/* Draws Card */}
-          <div className="rounded-xl border border-[#302442] bg-[#110D20] px-3 py-3">
-            <p className="text-xs font-semibold text-[#A69BBE]">Draws</p>
-            <p className="text-2xl font-black mt-0.5 text-[#F5F0FF]">
+          <div className="rounded-xl border border-[#1E334D] bg-[#0D1523] px-3 py-3">
+            <p className="text-xs font-semibold text-[#A6B3C5]">Draws</p>
+            <p className="text-2xl font-black mt-0.5 text-[#F4F7FA]">
               {scores.draws}
             </p>
           </div>
@@ -444,7 +444,7 @@ export function TicTacGame({
             {bubbleO && (
               <div
                 key={bubbleO.id}
-                className="absolute bottom-full mb-2.5 right-0 md:bottom-auto md:mb-0 md:right-auto md:left-full md:ml-7 md:top-1/2 md:-translate-y-1/2 z-30 w-56 sm:w-64 rounded-xl border border-[#38BDF8]/70 bg-[#21183A] px-3.5 py-2.5 text-left text-xs text-[#F5F0FF] shadow-xl"
+                className="absolute bottom-full mb-2.5 right-0 md:bottom-auto md:mb-0 md:right-auto md:left-full md:ml-7 md:top-1/2 md:-translate-y-1/2 z-30 w-56 sm:w-64 rounded-xl border border-[#38BDF8]/70 bg-[#121E2E] px-3.5 py-2.5 text-left text-xs text-[#F4F7FA] shadow-xl"
               >
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] mb-0.5">
                   {oLabel}
@@ -452,21 +452,21 @@ export function TicTacGame({
                 <p className="whitespace-normal break-words leading-relaxed">
                   {bubbleO.text}
                 </p>
-                <span className="md:hidden absolute -bottom-1.5 right-5 h-3 w-3 rotate-45 border-r border-b border-[#38BDF8]/70 bg-[#21183A]" />
-                <span className="hidden md:block absolute top-1/2 -translate-y-1/2 -left-1.5 h-3 w-3 rotate-45 border-b border-l border-[#38BDF8]/70 bg-[#21183A]" />
+                <span className="md:hidden absolute -bottom-1.5 right-5 h-3 w-3 rotate-45 border-r border-b border-[#38BDF8]/70 bg-[#121E2E]" />
+                <span className="hidden md:block absolute top-1/2 -translate-y-1/2 -left-1.5 h-3 w-3 rotate-45 border-b border-l border-[#38BDF8]/70 bg-[#121E2E]" />
               </div>
             )}
             <div
               className={`rounded-xl border px-3 py-3 transition-all ${
                 winner === null && turn === "O"
                   ? "border-[#38BDF8] bg-[#38BDF8]/15"
-                  : "border-[#302442] bg-[#110D20]"
+                  : "border-[#1E334D] bg-[#0D1523]"
               }`}
             >
               <p className="truncate text-xs font-bold text-[#38BDF8]">
                 O · {oLabel}
               </p>
-              <p className="text-2xl font-black mt-0.5 text-[#F5F0FF]">
+              <p className="text-2xl font-black mt-0.5 text-[#F4F7FA]">
                 {scores.O}
               </p>
             </div>
@@ -476,8 +476,8 @@ export function TicTacGame({
         {/* Spectator 5s Bubble if applicable */}
         {bubbleSpectator && (
           <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#302442] bg-[#21183A] px-3.5 py-1 text-xs text-[#F5F0FF] shadow">
-              <strong className="text-[#C4A7FF]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1E334D] bg-[#121E2E] px-3.5 py-1 text-xs text-[#F4F7FA] shadow">
+              <strong className="text-[#70F0C4]">
                 {bubbleSpectator.senderName}:
               </strong>
               <span>{bubbleSpectator.text}</span>
@@ -487,15 +487,15 @@ export function TicTacGame({
 
         {/* Active Turn Prompt */}
         <div className="text-center">
-          <p className="text-sm font-medium text-[#A69BBE]">
+          <p className="text-sm font-medium text-[#A6B3C5]">
             {winner ? (
-              <span className="font-bold text-[#F5F0FF]">{resultHeadline}</span>
+              <span className="font-bold text-[#F4F7FA]">{resultHeadline}</span>
             ) : (
               <>
                 Turn:{" "}
                 <span
                   className={`font-bold ${
-                    turn === "X" ? "text-[#C4A7FF]" : "text-[#38BDF8]"
+                    turn === "X" ? "text-[#70F0C4]" : "text-[#38BDF8]"
                   }`}
                 >
                   {turn === "X" ? `${xLabel} (X)` : `${oLabel} (O)`}
@@ -509,7 +509,7 @@ export function TicTacGame({
 
         {/* 3x3 Board */}
         <div className="mx-auto max-w-[330px]">
-          <div className="grid grid-cols-3 gap-3 rounded-2xl border border-[#302442] bg-[#110D20] p-3.5">
+          <div className="grid grid-cols-3 gap-3 rounded-2xl border border-[#1E334D] bg-[#0D1523] p-3.5">
             {board.map((cell, idx) => {
               const isWinCell = winningLine?.includes(idx) ?? false;
               const clickable = canInteract && cell === null;
@@ -523,14 +523,14 @@ export function TicTacGame({
                   aria-label={`Square ${idx + 1}`}
                   className={`group/tile aspect-square rounded-xl border-2 flex items-center justify-center transition-all duration-150 ${
                     isWinCell
-                      ? "border-[#35C98A] bg-[#35C98A]/15"
+                      ? "border-[#00D6A0] bg-[#00D6A0]/15"
                       : clickable
-                        ? "border-[#302442] bg-[#21183A] hover:border-[#A855F7] hover:bg-[#2B204A] cursor-pointer active:scale-95"
-                        : "border-[#302442]/80 bg-[#17102B] cursor-default"
+                        ? "border-[#1E334D] bg-[#121E2E] hover:border-[#00D6A0] hover:bg-[#142638] cursor-pointer active:scale-95"
+                        : "border-[#1E334D]/80 bg-[#101B2B] cursor-default"
                   }`}
                 >
                   {cell === "X" ? (
-                    <span className="text-[#C4A7FF]">
+                    <span className="text-[#70F0C4]">
                       <SymbolMark symbol="X" />
                     </span>
                   ) : cell === "O" ? (
@@ -540,7 +540,7 @@ export function TicTacGame({
                   ) : clickable && previewSymbol ? (
                     <span
                       className={`opacity-0 group-hover/tile:opacity-100 transition-opacity ${
-                        previewSymbol === "X" ? "text-[#C4A7FF]" : "text-[#38BDF8]"
+                        previewSymbol === "X" ? "text-[#70F0C4]" : "text-[#38BDF8]"
                       }`}
                     >
                       <SymbolMark symbol={previewSymbol} ghost />
@@ -554,19 +554,19 @@ export function TicTacGame({
 
         {/* Connected Room Roster when Multiplayer */}
         {isMp && room && (
-          <div className="rounded-xl border border-[#302442] bg-[#110D20] p-3.5 space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A69BBE]">
+          <div className="rounded-xl border border-[#1E334D] bg-[#0D1523] p-3.5 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A6B3C5]">
               Room {room.roomCode} Players
             </p>
             <div className="flex flex-wrap gap-2">
               {room.players.map((p, idx) => (
                 <span
                   key={p.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#302442] bg-[#17102B] px-2.5 py-1 text-xs font-semibold text-[#F5F0FF]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E334D] bg-[#101B2B] px-2.5 py-1 text-xs font-semibold text-[#F4F7FA]"
                 >
-                  <span className="h-2 w-2 rounded-full bg-[#35C98A]" />
+                  <span className="h-2 w-2 rounded-full bg-[#00D6A0]" />
                   <span>{p.name}</span>
-                  {idx === 0 && <span className="text-[#C4A7FF]">(X)</span>}
+                  {idx === 0 && <span className="text-[#70F0C4]">(X)</span>}
                   {idx === 1 && <span className="text-[#38BDF8]">(O)</span>}
                 </span>
               ))}
@@ -579,16 +579,16 @@ export function TicTacGame({
       {!isMp && (
       <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
         {chatOpen && (
-          <div className="w-72 rounded-2xl border border-[#302442] bg-[#17102B] p-3.5 shadow-2xl space-y-3">
+          <div className="w-72 rounded-2xl border border-[#1E334D] bg-[#101B2B] p-3.5 shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#F5F0FF]">
+              <span className="text-xs font-bold text-[#F4F7FA]">
                 Quick Chat (5s)
               </span>
               <button
                 type="button"
                 onClick={() => setChatOpen(false)}
                 aria-label="Close chat"
-                className="rounded p-0.5 text-[#A69BBE] hover:text-[#F5F0FF] cursor-pointer"
+                className="rounded p-0.5 text-[#A6B3C5] hover:text-[#F4F7FA] cursor-pointer"
               >
                 <CloseIcon className="h-3.5 w-3.5" />
               </button>
@@ -596,14 +596,14 @@ export function TicTacGame({
 
             {!isMp && (
               <div className="flex items-center gap-1.5 text-[11px]">
-                <span className="text-[#A69BBE]">As:</span>
+                <span className="text-[#A6B3C5]">As:</span>
                 <button
                   type="button"
                   onClick={() => setLocalSender("X")}
                   className={`rounded px-2 py-0.5 font-semibold border cursor-pointer ${
                     localSender === "X"
-                      ? "border-[#A855F7] bg-[#A855F7]/20 text-[#C4A7FF]"
-                      : "border-[#302442] text-[#A69BBE]"
+                      ? "border-[#00D6A0] bg-[#00D6A0]/20 text-[#70F0C4]"
+                      : "border-[#1E334D] text-[#A6B3C5]"
                   }`}
                 >
                   {xLabel}
@@ -614,7 +614,7 @@ export function TicTacGame({
                   className={`rounded px-2 py-0.5 font-semibold border cursor-pointer ${
                     localSender === "O"
                       ? "border-[#38BDF8] bg-[#38BDF8]/20 text-[#38BDF8]"
-                      : "border-[#302442] text-[#A69BBE]"
+                      : "border-[#1E334D] text-[#A6B3C5]"
                   }`}
                 >
                   {oLabel}
@@ -628,7 +628,7 @@ export function TicTacGame({
                   key={phrase}
                   type="button"
                   onClick={() => dispatchChatText(phrase)}
-                  className="rounded-md border border-[#302442] bg-[#110D20] px-2 py-1 text-[11px] font-medium text-[#F5F0FF] hover:border-[#A855F7]/60 hover:bg-[#21183A] cursor-pointer"
+                  className="rounded-md border border-[#1E334D] bg-[#0D1523] px-2 py-1 text-[11px] font-medium text-[#F4F7FA] hover:border-[#00D6A0]/60 hover:bg-[#121E2E] cursor-pointer"
                 >
                   {phrase}
                 </button>
@@ -642,12 +642,12 @@ export function TicTacGame({
                 onChange={(e) => setChatInput(e.target.value)}
                 maxLength={120}
                 placeholder="Type message..."
-                className="h-9 flex-1 rounded-lg border border-[#302442] bg-[#0B0718] px-3 text-xs text-[#F5F0FF] placeholder:text-[#716783] focus:border-[#A855F7] focus:outline-none"
+                className="h-9 flex-1 rounded-lg border border-[#1E334D] bg-[#080D16] px-3 text-xs text-[#F4F7FA] placeholder:text-[#718096] focus:border-[#00D6A0] focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Send message"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#A855F7] text-white hover:bg-[#8B5CF6] cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#00D6A0] text-[#080D16] hover:bg-[#00C8D7] cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
               </button>
@@ -659,7 +659,7 @@ export function TicTacGame({
           type="button"
           onClick={() => setChatOpen((v) => !v)}
           aria-label="Open quick chat"
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-4 text-xs font-bold text-[#F5F0FF] shadow-lg shadow-[#A855F7]/25 transition-transform hover:scale-105 cursor-pointer"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-4 text-xs font-bold text-[#080D16] shadow-lg shadow-[#00D6A0]/25 transition-transform hover:scale-105 cursor-pointer"
         >
           <MessageCircle className="h-4 w-4" />
           <span>Chat</span>
@@ -674,40 +674,40 @@ export function TicTacGame({
           if (!open) dispatch({ type: "DISMISS_RESULT" });
         }}
       >
-        <DialogContent className="max-w-sm border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A855F7]/40 bg-[#A855F7]/15 text-[#C4A7FF]">
+        <DialogContent className="max-w-sm border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-5">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#00D6A0]/40 bg-[#00D6A0]/15 text-[#70F0C4]">
             {winner === "draw" ? (
               <Handshake className="h-7 w-7" />
             ) : (
-              <Trophy className="h-7 w-7 text-[#35C98A]" />
+              <Trophy className="h-7 w-7 text-[#00D6A0]" />
             )}
           </div>
 
           <DialogHeader className="space-y-1.5 text-center sm:text-center">
-            <DialogTitle className="text-2xl font-black text-center text-[#F5F0FF]">
+            <DialogTitle className="text-2xl font-black text-center text-[#F4F7FA]">
               {resultHeadline}
             </DialogTitle>
-            <DialogDescription className="text-xs text-center text-[#A69BBE]">
+            <DialogDescription className="text-xs text-center text-[#A6B3C5]">
               {resultSubtitle}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#302442] bg-[#110D20] p-3 text-center">
+          <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#1E334D] bg-[#0D1523] p-3 text-center">
             <div>
-              <p className="truncate text-[11px] font-semibold text-[#C4A7FF]">
+              <p className="truncate text-[11px] font-semibold text-[#70F0C4]">
                 {xLabel}
               </p>
-              <p className="text-lg font-black text-[#F5F0FF]">{scores.X}</p>
+              <p className="text-lg font-black text-[#F4F7FA]">{scores.X}</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-[#716783]">Draws</p>
-              <p className="text-lg font-black text-[#F5F0FF]">{scores.draws}</p>
+              <p className="text-[11px] font-semibold text-[#718096]">Draws</p>
+              <p className="text-lg font-black text-[#F4F7FA]">{scores.draws}</p>
             </div>
             <div>
               <p className="truncate text-[11px] font-semibold text-[#38BDF8]">
                 {oLabel}
               </p>
-              <p className="text-lg font-black text-[#F5F0FF]">{scores.O}</p>
+              <p className="text-lg font-black text-[#F4F7FA]">{scores.O}</p>
             </div>
           </div>
 
@@ -716,7 +716,7 @@ export function TicTacGame({
               type="button"
               onClick={handlePlayAgain}
               disabled={isMp && !isHost}
-              className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#A855F7] px-4 text-sm font-semibold text-white hover:bg-[#8B5CF6] disabled:opacity-50 cursor-pointer"
+              className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#00D6A0] px-4 text-sm font-semibold text-[#080D16] hover:bg-[#00C8D7] disabled:opacity-50 cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
               <span>{isMp && !isHost ? "Waiting Host" : "Play Again"}</span>
@@ -725,7 +725,7 @@ export function TicTacGame({
             <button
               type="button"
               onClick={onExitGame}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#302442] bg-[#110D20] px-4 text-sm font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#1E334D] bg-[#0D1523] px-4 text-sm font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span>Exit</span>

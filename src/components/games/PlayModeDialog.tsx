@@ -56,17 +56,43 @@ export function PlayModeDialog({
 
   const defaultName = visitorName || previousSavedName || "Player 1";
   const multiplayerOnly =
-    game.slug === "donkey-master" || game.slug === "police-and-robber";
+    game.slug === "donkey-master" ||
+    game.slug === "police-and-robber" ||
+    game.slug === "bingo";
   const minPlayersNeeded =
     game.slug === "donkey-master" ||
     game.slug === "imposter" ||
     game.slug === "police-and-robber"
       ? 3
-      : game.slug === "tic-tac" || game.slug === "find-the-person"
+      : game.slug === "tic-tac" ||
+          game.slug === "find-the-person" ||
+          game.slug === "bingo"
         ? 2
         : 1;
+  const requiresAllReady = game.slug === "bingo";
+  const maxPlayersAllowed =
+    game.slug === "find-the-person"
+      ? 2
+      : game.slug === "donkey-master"
+        ? 7
+        : game.slug === "tic-tac"
+          ? 6
+          : 8;
+  const allPlayersReady = Boolean(
+    room && room.players.every((p) => Boolean(p.ready))
+  );
+  const tooManyPlayers = Boolean(
+    room && room.players.length > maxPlayersAllowed
+  );
 
-  const [step, setStep] = useState<"choose" | "single" | "multiplayer">("choose");
+  const initialStepForRoom = (): "choose" | "single" | "multiplayer" =>
+    multiplayerOnly || (Boolean(room) && game.multiplayerSupport)
+      ? "multiplayer"
+      : "choose";
+
+  const [step, setStep] = useState<"choose" | "single" | "multiplayer">(
+    initialStepForRoom
+  );
   const effectiveStep =
     multiplayerOnly && step === "choose" ? "multiplayer" : step;
   const [p1Name, setP1Name] = useState(defaultName);
@@ -81,11 +107,10 @@ export function PlayModeDialog({
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
-      // Reset dialog step cleanly whenever dismissed
       setStep("choose");
       setMpError("");
     } else {
-      setStep("choose");
+      setStep(initialStepForRoom());
       setP1Name(visitorName || previousSavedName || "Player 1");
       setP2Name("Player 2");
       setMpName(visitorName || previousSavedName || "Player 1");
@@ -170,13 +195,13 @@ export function PlayModeDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg border-[#302442] bg-[#110D20] p-0 overflow-hidden flex flex-col max-h-[88vh]">
-        <div className="shrink-0 border-b border-[#302442] bg-[#17102B] px-6 py-4 pr-12">
+      <DialogContent className="max-w-lg border-white/12 bg-[#0D1523]/95 p-0 overflow-hidden flex flex-col max-h-[88vh]">
+        <div className="shrink-0 border-b border-white/10 bg-[#101B2B] px-6 py-4 pr-12">
           <DialogHeader>
-            <DialogTitle className="text-lg text-[#F5F0FF]">
+            <DialogTitle className="font-heading text-lg text-[#F4F7FA]">
               Play {game.title}
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#A69BBE]">
+            <DialogDescription className="text-xs text-[#A6B3C5]">
               {effectiveStep === "choose"
                 ? "Select how you want to launch this game."
                 : effectiveStep === "single"
@@ -186,7 +211,7 @@ export function PlayModeDialog({
                   : room
                     ? `Room ${room.roomCode} — ${room.players.length} / ${room.maxPlayers} players joined.`
                     : multiplayerOnly
-                      ? `${game.title} is multiplayer-only (${game.slug === "police-and-robber" ? "3–8" : "3–7"} players). Create or join a room.`
+                      ? `${game.title} is multiplayer-only (${game.slug === "police-and-robber" ? "3–8" : game.slug === "bingo" ? "2–8" : "3–7"} players). Create or join a room.`
                       : "Create a new room or join with a 6-digit code."}
             </DialogDescription>
           </DialogHeader>
@@ -207,16 +232,16 @@ export function PlayModeDialog({
                     setStep("single");
                   }
                 }}
-                className="group flex flex-col items-start justify-between rounded-xl border border-[#302442] bg-[#17102B] p-5 text-left transition-all hover:border-[#A855F7] hover:bg-[#21183A] cursor-pointer space-y-4"
+                className="group flex flex-col items-start justify-between rounded-[18px] border border-white/10 bg-[#101B2B] p-5 text-left transition-all hover:border-[#00C8D7]/55 hover:bg-[#142638] cursor-pointer space-y-4"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#A855F7]/20 text-[#C4A7FF]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#00C8D7]/15 text-[#00C8D7]">
                   <Monitor className="h-5 w-5" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#F5F0FF]">
+                  <h3 className="font-heading text-base font-bold text-[#F4F7FA]">
                     Single Play
                   </h3>
-                  <p className="text-xs text-[#A69BBE] leading-relaxed">
+                  <p className="text-xs text-[#A6B3C5] leading-relaxed">
                     {game.slug === "tic-tac"
                       ? "2 players on one device (pass-and-play)."
                       : game.slug === "imposter"
@@ -226,7 +251,7 @@ export function PlayModeDialog({
                           : "Play solo right away on this device."}
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-[#C4A7FF] group-hover:translate-x-0.5 transition-transform">
+                <span className="text-xs font-semibold text-[#00C8D7] group-hover:translate-x-0.5 transition-transform">
                   Select →
                 </span>
               </button>
@@ -236,10 +261,10 @@ export function PlayModeDialog({
                 type="button"
                 disabled={!game.multiplayerSupport}
                 onClick={() => setStep("multiplayer")}
-                className="group flex flex-col items-start justify-between rounded-xl border border-[#302442] bg-[#17102B] p-5 text-left transition-all hover:border-[#35C98A]/70 hover:bg-[#21183A] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer space-y-4"
+                className="group flex flex-col items-start justify-between rounded-[18px] border border-white/10 bg-[#101B2B] p-5 text-left transition-all hover:border-[#00D6A0]/55 hover:bg-[#142638] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer space-y-4"
               >
                 <div className="flex w-full items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#35C98A]/15 text-[#35C98A]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#00D6A0]/15 text-[#00D6A0]">
                     <Users className="h-5 w-5" />
                   </div>
                   {room && (
@@ -249,16 +274,16 @@ export function PlayModeDialog({
                   )}
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#F5F0FF]">
+                  <h3 className="font-heading text-base font-bold text-[#F4F7FA]">
                     Multiplayer
                   </h3>
-                  <p className="text-xs text-[#A69BBE] leading-relaxed">
+                  <p className="text-xs text-[#A6B3C5] leading-relaxed">
                     {room
                       ? `${room.players.length} joined in room. View players & start.`
                       : "Create a room or join with a 6-digit code."}
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-[#35C98A] group-hover:translate-x-0.5 transition-transform">
+                <span className="text-xs font-semibold text-[#00D6A0] group-hover:translate-x-0.5 transition-transform">
                   {room ? "View Room →" : "Create / Join →"}
                 </span>
               </button>
@@ -268,7 +293,7 @@ export function PlayModeDialog({
           {effectiveStep === "single" && (
             <form onSubmit={handleStartLocal} className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                   2 Players · One Device
                 </p>
                 <Button
@@ -284,7 +309,7 @@ export function PlayModeDialog({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#A69BBE]">
+                  <label className="text-xs font-semibold text-[#A6B3C5]">
                     Player 1 (X)
                   </label>
                   <Input
@@ -295,7 +320,7 @@ export function PlayModeDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#A69BBE]">
+                  <label className="text-xs font-semibold text-[#A6B3C5]">
                     Player 2 (O)
                   </label>
                   <Input
@@ -317,7 +342,7 @@ export function PlayModeDialog({
           {effectiveStep === "multiplayer" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#A69BBE]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#A6B3C5]">
                   {room ? "Joined Players" : "Room Setup"}
                 </p>
                 {!multiplayerOnly && (
@@ -334,7 +359,7 @@ export function PlayModeDialog({
               </div>
 
               {errorBanner && (
-                <div className="flex items-start gap-2 rounded-lg border border-[#F16B80]/40 bg-[#F16B80]/10 px-3 py-2 text-xs text-[#F16B80]">
+                <div className="flex items-start gap-2 rounded-[12px] border border-[#FB7185]/40 bg-[#FB7185]/12 px-3 py-2 text-xs text-[#FB7185]">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{errorBanner}</span>
                 </div>
@@ -342,17 +367,17 @@ export function PlayModeDialog({
 
               {!room ? (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#302442] bg-[#17102B] p-1">
+                  <div className="grid grid-cols-2 gap-2 rounded-[12px] border border-white/10 bg-[#101B2B] p-1">
                     <button
                       type="button"
                       onClick={() => {
                         setMpTab("create");
                         setMpError("");
                       }}
-                      className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-semibold cursor-pointer ${
+                      className={`flex items-center justify-center gap-2 rounded-[10px] py-2 text-xs font-semibold cursor-pointer ${
                         mpTab === "create"
-                          ? "bg-[#21183A] text-[#F5F0FF]"
-                          : "text-[#A69BBE] hover:text-[#F5F0FF]"
+                          ? "bg-[#142638] text-[#00D6A0]"
+                          : "text-[#A6B3C5] hover:text-[#F4F7FA]"
                       }`}
                     >
                       <PlusCircle className="h-3.5 w-3.5" />
@@ -364,10 +389,10 @@ export function PlayModeDialog({
                         setMpTab("join");
                         setMpError("");
                       }}
-                      className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-semibold cursor-pointer ${
+                      className={`flex items-center justify-center gap-2 rounded-[10px] py-2 text-xs font-semibold cursor-pointer ${
                         mpTab === "join"
-                          ? "bg-[#21183A] text-[#F5F0FF]"
-                          : "text-[#A69BBE] hover:text-[#F5F0FF]"
+                          ? "bg-[#142638] text-[#00C8D7]"
+                          : "text-[#A6B3C5] hover:text-[#F4F7FA]"
                       }`}
                     >
                       <LogIn className="h-3.5 w-3.5" />
@@ -378,7 +403,7 @@ export function PlayModeDialog({
                   {mpTab === "create" ? (
                     <form onSubmit={handleCreateRoom} className="space-y-3.5">
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-[#A69BBE]">
+                        <label className="text-xs font-semibold text-[#A6B3C5]">
                           Your Display Name
                         </label>
                         <Input
@@ -400,7 +425,7 @@ export function PlayModeDialog({
                   ) : (
                     <form onSubmit={handleJoinRoom} className="space-y-3.5">
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-[#A69BBE]">
+                        <label className="text-xs font-semibold text-[#A6B3C5]">
                           6-Digit Room Code
                         </label>
                         <Input
@@ -411,11 +436,11 @@ export function PlayModeDialog({
                           inputMode="numeric"
                           maxLength={6}
                           placeholder="123456"
-                          className="font-mono text-lg tracking-[0.25em] text-center"
+                          className="font-stats text-lg tracking-[0.25em] text-center"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-[#A69BBE]">
+                        <label className="text-xs font-semibold text-[#A6B3C5]">
                           Your Display Name
                         </label>
                         <Input
@@ -443,20 +468,20 @@ export function PlayModeDialog({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between rounded-xl border border-[#302442] bg-[#17102B] p-4">
+                  <div className="flex items-center justify-between rounded-[16px] border border-white/10 bg-[#101B2B] p-4">
                     <div>
-                      <p className="text-[11px] uppercase tracking-wider text-[#A69BBE]">
+                      <p className="text-[11px] uppercase tracking-wider text-[#A6B3C5]">
                         Room Code
                       </p>
-                      <p className="font-mono text-2xl font-black tracking-[0.22em] text-[#F5F0FF]">
+                      <p className="font-stats text-2xl font-bold tracking-[0.22em] text-[#F4F7FA]">
                         {room.roomCode}
                       </p>
                     </div>
                     <Button variant="secondary" size="sm" onClick={handleCopyCode}>
                       {copied ? (
                         <>
-                          <Check className="h-4 w-4 text-[#35C98A]" />
-                          <span className="text-[#35C98A]">Copied</span>
+                          <Check className="h-4 w-4 text-[#00D6A0]" />
+                          <span className="text-[#00D6A0]">Copied</span>
                         </>
                       ) : (
                         <>
@@ -471,11 +496,11 @@ export function PlayModeDialog({
                     {room.players.map((p) => (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between rounded-lg border border-[#302442] bg-[#17102B] px-3.5 py-2.5"
+                        className="flex items-center justify-between rounded-[12px] border border-white/10 bg-[#101B2B] px-3.5 py-2.5"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="h-2 w-2 rounded-full bg-[#35C98A] shrink-0" />
-                          <span className="truncate text-sm font-semibold text-[#F5F0FF]">
+                          <span className="h-2 w-2 rounded-full bg-[#00D6A0] shrink-0" />
+                          <span className="truncate text-sm font-semibold text-[#F4F7FA]">
                             {p.name} {p.id === playerId ? "(You)" : ""}
                           </span>
                         </div>
@@ -494,7 +519,7 @@ export function PlayModeDialog({
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#302442]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
                     <div className="flex items-center gap-2">
                       <Button variant="ghost" size="sm" onClick={leaveRoom}>
                         Leave Room
@@ -509,17 +534,25 @@ export function PlayModeDialog({
                     {isHost ? (
                       <Button
                         onClick={handleStartMultiplayer}
-                        disabled={room.players.length < minPlayersNeeded}
+                        disabled={
+                          room.players.length < minPlayersNeeded ||
+                          tooManyPlayers ||
+                          (requiresAllReady && !allPlayersReady)
+                        }
                       >
                         <Play className="h-4 w-4 fill-current" />
                         <span>
                           {room.players.length < minPlayersNeeded
                             ? `Need ${minPlayersNeeded - room.players.length} more player(s)...`
-                            : "Start Match"}
+                            : tooManyPlayers
+                              ? `Max ${maxPlayersAllowed} players for this game`
+                              : requiresAllReady && !allPlayersReady
+                                ? "Waiting for all players Ready"
+                                : "Start Match"}
                         </span>
                       </Button>
                     ) : (
-                      <span className="text-xs text-[#A69BBE]">
+                      <span className="text-xs text-[#A6B3C5]">
                         Waiting for host to start...
                       </span>
                     )}

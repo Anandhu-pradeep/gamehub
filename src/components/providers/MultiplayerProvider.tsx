@@ -136,6 +136,16 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
       }
     });
 
+    socket.on("bingo:state", (data: unknown) => {
+      latestChannelPayloadRef.current.set("bingo:state", data);
+      const set = channelListenersRef.current.get("bingo:state");
+      if (set) {
+        for (const handler of set) {
+          handler(data);
+        }
+      }
+    });
+
     socket.on("room:expired", (payload: { reason?: string }) => {
       clearActiveSession();
       replayEventsRef.current = [];

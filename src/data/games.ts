@@ -31,6 +31,22 @@ export interface Game {
 
 export const INITIAL_GAMES: Game[] = [
   {
+    id: "game-bingo",
+    slug: "bingo",
+    title: "Bingo",
+    description:
+      "Traditional Indian 5×5 number-crossing Bingo (idea by Angel Renoy) for 2–8 players. Arrange 1–25 in your grid, take turns calling numbers, unlock and manually cut B-I-N-G-O across 12 line patterns!",
+    authorName: "Anandhu Pradeep",
+    gameUrl: "/games/bingo",
+    thumbnailUrl: "/games/bingo.jpg",
+    category: "Strategy",
+    tags: ["5x5 Bingo", "Numbers 1-25", "2-8 Players", "Multiplayer Only"],
+    gameType: "internal",
+    multiplayerSupport: true,
+    publishedAt: "2026-12-15T10:40:00.000Z",
+    featured: false,
+  },
+  {
     id: "game-police-and-robber",
     slug: "police-and-robber",
     title: "Police and Robber",

@@ -108,9 +108,9 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
 
   if (!view) {
     return (
-      <div className="mx-auto my-auto w-full max-w-md rounded-2xl border border-[#302442] bg-[#17102B] p-8 text-center space-y-3 shadow-2xl">
-        <Loader2 className="h-7 w-7 animate-spin text-[#A855F7] mx-auto" />
-        <p className="text-sm font-semibold text-[#F5F0FF]">
+      <div className="mx-auto my-auto w-full max-w-md rounded-2xl border border-[#1E334D] bg-[#101B2B] p-8 text-center space-y-3 shadow-2xl">
+        <Loader2 className="h-7 w-7 animate-spin text-[#00D6A0] mx-auto" />
+        <p className="text-sm font-semibold text-[#F4F7FA]">
           Assigning Police &amp; Robber roles...
         </p>
       </div>
@@ -119,17 +119,17 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
 
   if (view.phase === "waiting_players") {
     return (
-      <div className="mx-auto my-auto w-full max-w-lg rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+      <div className="mx-auto my-auto w-full max-w-lg rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 sm:p-8 text-center space-y-5 shadow-2xl">
         <Badge variant="green">
           Room {room.roomCode} · {room.players.length} / 8 Players
         </Badge>
         <div className="space-y-1.5">
-          <h2 className="text-xl font-black text-[#F5F0FF]">
+          <h2 className="text-xl font-black text-[#F4F7FA]">
             Waiting for Players (Min 3)
           </h2>
-          <p className="text-xs sm:text-sm text-[#A69BBE]">
+          <p className="text-xs sm:text-sm text-[#A6B3C5]">
             Police and Robber requires 3 to 8 players. Share code{" "}
-            <span className="font-mono font-bold text-[#F5F0FF]">
+            <span className="font-mono font-bold text-[#F4F7FA]">
               {room.roomCode}
             </span>{" "}
             — Round 1 begins automatically when 3 players are present.
@@ -139,11 +139,11 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
           {room.players.map((p) => (
             <span
               key={p.id}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#302442] bg-[#110D20] px-3 py-1.5 text-xs font-semibold text-[#F5F0FF]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E334D] bg-[#0D1523] px-3 py-1.5 text-xs font-semibold text-[#F4F7FA]"
             >
-              <span className="h-2 w-2 rounded-full bg-[#35C98A]" />
+              <span className="h-2 w-2 rounded-full bg-[#00D6A0]" />
               <span>{p.name}</span>
-              {p.isHost && <Crown className="h-3 w-3 text-[#A855F7]" />}
+              {p.isHost && <Crown className="h-3 w-3 text-[#00D6A0]" />}
             </span>
           ))}
         </div>
@@ -166,16 +166,16 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
     return (
       <div className="flex-1 min-h-0 flex flex-col gap-2.5 w-full max-w-6xl mx-auto">
         {/* Compact Final Header */}
-        <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] px-3.5 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3.5 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/45 bg-amber-500/15 text-amber-300">
               <Trophy className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-[#F5F0FF]">
+              <h2 className="text-base sm:text-lg font-black text-[#F4F7FA]">
                 Final Leaderboard
               </h2>
-              <p className="text-[11px] text-[#A69BBE]">
+              <p className="text-[11px] text-[#A6B3C5]">
                 {view.roundHistory.length} round
                 {view.roundHistory.length === 1 ? "" : "s"} completed
               </p>
@@ -187,7 +187,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
               <button
                 type="button"
                 onClick={() => setMobileModal("rounds")}
-                className="lg:hidden inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#302442] bg-[#110D20] px-3 text-xs font-semibold text-[#F5F0FF] cursor-pointer"
+                className="lg:hidden inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#1E334D] bg-[#0D1523] px-3 text-xs font-semibold text-[#F4F7FA] cursor-pointer"
               >
                 <History className="h-3.5 w-3.5" />
                 <span>Rounds ({view.roundHistory.length})</span>
@@ -197,7 +197,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
               <button
                 type="button"
                 onClick={() => dispatchAction({ type: "new_game" })}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-3.5 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-3.5 text-xs font-bold text-[#080D16] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Play Again</span>
@@ -206,7 +206,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
             <button
               type="button"
               onClick={onExitGame}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#302442] bg-[#110D20] px-3 text-xs font-semibold text-[#F5F0FF] cursor-pointer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#1E334D] bg-[#0D1523] px-3 text-xs font-semibold text-[#F4F7FA] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Exit</span>
@@ -217,8 +217,8 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
         {/* Non-Scrollable Leaderboard Body */}
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
           {/* Complete Ranked Players Grid (Fits all 3-8 Players Without Page Scroll) */}
-          <div className="lg:col-span-7 min-h-0 rounded-2xl border border-[#302442] bg-[#17102B] p-3 sm:p-4 flex flex-col gap-2">
-            <div className="shrink-0 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#A69BBE]">
+          <div className="lg:col-span-7 min-h-0 rounded-2xl border border-[#1E334D] bg-[#101B2B] p-3 sm:p-4 flex flex-col gap-2">
+            <div className="shrink-0 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#A6B3C5]">
               <span>Standings (All {view.players.length} Players)</span>
               <span>Total Score</span>
             </div>
@@ -232,14 +232,14 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
                       ? "bg-slate-300/20 text-slate-200 border-slate-300/40"
                       : p.rank === 3
                         ? "bg-orange-500/20 text-orange-300 border-orange-400/40"
-                        : "bg-[#17102B] text-[#A69BBE] border-[#302442]";
+                        : "bg-[#101B2B] text-[#A6B3C5] border-[#1E334D]";
                 return (
                   <div
                     key={p.id}
                     className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
                       isTop3
-                        ? "border-[#A855F7]/40 bg-[#21183A]/60"
-                        : "border-[#302442] bg-[#110D20]"
+                        ? "border-[#00D6A0]/40 bg-[#121E2E]/60"
+                        : "border-[#1E334D] bg-[#0D1523]"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -249,15 +249,15 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
                         {p.rank <= 3 && <Medal className="h-3 w-3" />}
                         #{p.rank}
                       </span>
-                      <span className="truncate font-bold text-[#F5F0FF]">
+                      <span className="truncate font-bold text-[#F4F7FA]">
                         {p.name}
                         {p.id === playerId ? " (You)" : ""}
                       </span>
                       {p.isHost && (
-                        <Crown className="h-3 w-3 text-[#A855F7] shrink-0" />
+                        <Crown className="h-3 w-3 text-[#00D6A0] shrink-0" />
                       )}
                     </div>
-                    <span className="font-mono font-black text-[#35C98A] shrink-0">
+                    <span className="font-mono font-black text-[#00D6A0] shrink-0">
                       {p.totalScore}
                     </span>
                   </div>
@@ -267,24 +267,24 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
           </div>
 
           {/* Desktop Round-by-Round Breakdown (Internally Scrollable Only Inside Card) */}
-          <div className="hidden lg:flex lg:col-span-5 min-h-0 flex-col rounded-2xl border border-[#302442] bg-[#17102B] p-4 gap-2.5">
-            <h3 className="shrink-0 text-xs font-bold uppercase tracking-wider text-[#C4A7FF]">
+          <div className="hidden lg:flex lg:col-span-5 min-h-0 flex-col rounded-2xl border border-[#1E334D] bg-[#101B2B] p-4 gap-2.5">
+            <h3 className="shrink-0 text-xs font-bold uppercase tracking-wider text-[#70F0C4]">
               Round-by-Round Breakdown
             </h3>
             <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
               {view.roundHistory.map((rnd) => (
                 <div
                   key={rnd.roundNumber}
-                  className="rounded-xl border border-[#302442] bg-[#110D20] p-2.5 space-y-1.5"
+                  className="rounded-xl border border-[#1E334D] bg-[#0D1523] p-2.5 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-bold text-[#F5F0FF]">
+                    <span className="font-bold text-[#F4F7FA]">
                       Round {rnd.roundNumber}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         rnd.policeCorrect
-                          ? "bg-[#35C98A]/20 text-[#35C98A]"
+                          ? "bg-[#00D6A0]/20 text-[#00D6A0]"
                           : "bg-rose-500/20 text-rose-300"
                       }`}
                     >
@@ -297,10 +297,10 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
                     {rnd.outcomes.map((o) => (
                       <span
                         key={o.playerId}
-                        className="rounded border border-[#302442] bg-[#17102B] px-1.5 py-0.5 text-[10px] text-[#A69BBE]"
+                        className="rounded border border-[#1E334D] bg-[#101B2B] px-1.5 py-0.5 text-[10px] text-[#A6B3C5]"
                       >
                         {o.playerName}:{" "}
-                        <strong className="text-[#35C98A]">
+                        <strong className="text-[#00D6A0]">
                           +{o.roundScore}
                         </strong>
                       </span>
@@ -319,12 +319,12 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
             if (!open) setMobileModal(null);
           }}
         >
-          <DialogContent className="max-w-md border-[#302442] bg-[#17102B] text-[#F5F0FF] p-4 max-h-[75vh] flex flex-col">
+          <DialogContent className="max-w-md border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-4 max-h-[75vh] flex flex-col">
             <DialogHeader>
               <DialogTitle className="text-base font-black">
                 Round-by-Round Breakdown
               </DialogTitle>
-              <DialogDescription className="text-xs text-[#A69BBE]">
+              <DialogDescription className="text-xs text-[#A6B3C5]">
                 Individual role points across each round.
               </DialogDescription>
             </DialogHeader>
@@ -332,11 +332,11 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
               {view.roundHistory.map((rnd) => (
                 <div
                   key={rnd.roundNumber}
-                  className="rounded-xl border border-[#302442] bg-[#110D20] p-2.5 space-y-1.5"
+                  className="rounded-xl border border-[#1E334D] bg-[#0D1523] p-2.5 space-y-1.5"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold">Round {rnd.roundNumber}</span>
-                    <span className={rnd.policeCorrect ? "text-[#35C98A]" : "text-rose-300"}>
+                    <span className={rnd.policeCorrect ? "text-[#00D6A0]" : "text-rose-300"}>
                       {rnd.policeCorrect
                         ? `${rnd.policePlayerName} caught ${rnd.robberPlayerName}`
                         : `${rnd.robberPlayerName} escaped`}
@@ -346,7 +346,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
                     {rnd.outcomes.map((o) => (
                       <span
                         key={o.playerId}
-                        className="rounded border border-[#302442] bg-[#17102B] px-1.5 py-0.5 text-[10px]"
+                        className="rounded border border-[#1E334D] bg-[#101B2B] px-1.5 py-0.5 text-[10px]"
                       >
                         {o.playerName} ({PAR_ROLES[o.role].label}): +{o.roundScore}
                       </span>
@@ -379,23 +379,23 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
           animate={{ scale: 1, opacity: 1 }}
           className={`shrink-0 rounded-xl border px-3.5 py-2.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xl ${
             res.policeCorrect
-              ? "border-[#35C98A]/50 bg-[#10261F]"
+              ? "border-[#00D6A0]/50 bg-[#10261F]"
               : "border-rose-500/50 bg-[#27101B]"
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             {res.policeCorrect ? (
-              <CheckCircle2 className="h-5 w-5 text-[#35C98A] shrink-0" />
+              <CheckCircle2 className="h-5 w-5 text-[#00D6A0] shrink-0" />
             ) : (
               <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0" />
             )}
             <div className="min-w-0 space-y-0.5">
-              <p className="text-sm sm:text-base font-black text-[#F5F0FF] leading-snug break-words">
+              <p className="text-sm sm:text-base font-black text-[#F4F7FA] leading-snug break-words">
                 {res.policeCorrect
                   ? `Round ${res.roundNumber}: ${res.policePlayerName} Caught ${res.robberPlayerName}!`
                   : `Round ${res.roundNumber}: ${res.robberPlayerName} Escaped!`}
               </p>
-              <p className="text-[11px] sm:text-xs text-[#C4B8D9] leading-snug break-words">
+              <p className="text-[11px] sm:text-xs text-[#A6B3C5] leading-snug break-words">
                 {res.policeCorrect
                   ? "Police +500 · Robber 0"
                   : `${res.policePlayerName} guessed ${res.guessedPlayerName} · Robber +500 · Police 0`}
@@ -404,8 +404,8 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            <span className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1 text-[11px] font-semibold text-[#F5F0FF]">
-              <Timer className="h-3 w-3 text-[#C4A7FF]" />
+            <span className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1 text-[11px] font-semibold text-[#F4F7FA]">
+              <Timer className="h-3 w-3 text-[#70F0C4]" />
               <span>{secondsLeft}s</span>
             </span>
             {isHost && (
@@ -414,7 +414,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
                   type="button"
                   disabled={submitting}
                   onClick={() => dispatchAction({ type: "next_round" })}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#A855F7] px-3 text-xs font-bold text-white hover:bg-[#8B5CF6] cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#00D6A0] px-3 text-xs font-bold text-[#080D16] hover:bg-[#00C8D7] cursor-pointer"
                 >
                   <Play className="h-3 w-3 fill-current" />
                   <span>Next</span>
@@ -456,11 +456,11 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
                   />
                 </div>
                 <div className="shrink-0 rounded-lg bg-black/50 px-2 py-1 space-y-0.5">
-                  <p className="truncate text-[11px] font-bold text-[#F5F0FF] leading-tight">
+                  <p className="truncate text-[11px] font-bold text-[#F4F7FA] leading-tight">
                     {o.playerName}
                     {o.playerId === playerId ? " (You)" : ""}
                   </p>
-                  <p className="text-[10px] font-black text-[#35C98A] leading-tight">
+                  <p className="text-[10px] font-black text-[#00D6A0] leading-tight">
                     +{o.roundScore} · Total {o.totalScore}
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2 w-full max-w-6xl mx-auto">
       {/* Compact Top Status & Host Controls */}
-      <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Badge variant="violet">Room {room.roomCode}</Badge>
           <Badge variant="green">Round {view.roundNumber}</Badge>
@@ -504,7 +504,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
       </div>
 
       {actionError && (
-        <div className="shrink-0 rounded-lg border border-[#F16B80]/40 bg-[#F16B80]/10 px-3 py-1.5 text-xs text-[#F16B80] flex items-center gap-2">
+        <div className="shrink-0 rounded-lg border border-[#FB7185]/40 bg-[#FB7185]/10 px-3 py-1.5 text-xs text-[#FB7185] flex items-center gap-2">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           <span>{actionError}</span>
         </div>
@@ -523,7 +523,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
               roundNumber={view.roundNumber}
             />
           ) : (
-            <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-6 text-center text-xs text-[#A69BBE]">
+            <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 text-center text-xs text-[#A6B3C5]">
               Spectator View — Secret player roles remain hidden until round end.
             </div>
           )}
@@ -532,17 +532,17 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
         {/* Right: Suspects This Round */}
         <div className="lg:col-span-7 min-h-0 flex flex-col justify-center">
           {/* Suspect Selection Panel */}
-          <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-3.5 sm:p-5 space-y-3">
+          <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-3.5 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-[#A855F7]" />
-                <h3 className="text-xs sm:text-sm font-bold text-[#F5F0FF]">
+                <Users className="h-3.5 w-3.5 text-[#00D6A0]" />
+                <h3 className="text-xs sm:text-sm font-bold text-[#F4F7FA]">
                   {amPolice
                     ? "Tap a Suspect to Accuse (1 Final Guess)"
                     : "Suspects This Round"}
                 </h3>
               </div>
-              <span className="text-[11px] text-[#A69BBE]">
+              <span className="text-[11px] text-[#A6B3C5]">
                 {suspects.length} suspects
               </span>
             </div>
@@ -556,19 +556,19 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
                   onClick={() => setSuspectConfirm(p)}
                   className={`flex flex-col items-start justify-between rounded-xl border px-3 py-2.5 text-left transition-all ${
                     amPolice
-                      ? "border-[#302442] bg-[#110D20] hover:border-rose-400 hover:bg-[#21183A] cursor-pointer"
-                      : "border-[#302442]/80 bg-[#110D20]/80 cursor-default"
+                      ? "border-[#1E334D] bg-[#0D1523] hover:border-rose-400 hover:bg-[#121E2E] cursor-pointer"
+                      : "border-[#1E334D]/80 bg-[#0D1523]/80 cursor-default"
                   }`}
                 >
                   <div className="flex items-center justify-between w-full gap-1">
-                    <span className="truncate text-xs sm:text-sm font-bold text-[#F5F0FF]">
+                    <span className="truncate text-xs sm:text-sm font-bold text-[#F4F7FA]">
                       {p.name}
                     </span>
                     {p.isHost && (
-                      <Crown className="h-3 w-3 text-[#A855F7] shrink-0" />
+                      <Crown className="h-3 w-3 text-[#00D6A0] shrink-0" />
                     )}
                   </div>
-                  <span className="mt-1 text-[10px] font-semibold text-[#A69BBE]">
+                  <span className="mt-1 text-[10px] font-semibold text-[#A6B3C5]">
                     {amPolice ? "Accuse →" : "Hidden"}
                   </span>
                 </button>
@@ -600,7 +600,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
           if (!open) setSuspectConfirm(null);
         }}
       >
-        <DialogContent className="max-w-sm border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-4">
+        <DialogContent className="max-w-sm border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-4">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-400">
             <BadgeCheck className="h-6 w-6" />
           </div>
@@ -608,9 +608,9 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
             <DialogTitle className="text-xl font-black text-center">
               Confirm Arrest
             </DialogTitle>
-            <DialogDescription className="text-xs text-center text-[#A69BBE]">
+            <DialogDescription className="text-xs text-center text-[#A6B3C5]">
               Are you sure{" "}
-              <strong className="text-[#F5F0FF]">{suspectConfirm?.name}</strong>{" "}
+              <strong className="text-[#F4F7FA]">{suspectConfirm?.name}</strong>{" "}
               is the Robber? Only 1 guess is allowed this round.
             </DialogDescription>
           </DialogHeader>
@@ -618,7 +618,7 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
             <button
               type="button"
               onClick={() => setSuspectConfirm(null)}
-              className="flex-1 h-10 rounded-lg border border-[#302442] bg-[#110D20] text-xs font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+              className="flex-1 h-10 rounded-lg border border-[#1E334D] bg-[#0D1523] text-xs font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
             >
               Cancel
             </button>

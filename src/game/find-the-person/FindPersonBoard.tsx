@@ -69,12 +69,12 @@ export function FindPersonBoard({
     <div className="flex-1 min-h-0 flex flex-col gap-2">
       {/* Compact Board Toolbar (Active Play Mode) */}
       {mode === "playing" && (
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#302442] bg-[#17102B] px-2.5 py-1.5 sm:px-3">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E334D] bg-[#101B2B] px-2.5 py-1.5 sm:px-3">
           <div className="flex items-center gap-2">
             {myCharacter && (
-              <div className="flex items-center gap-1.5 rounded-lg border border-[#A855F7]/35 bg-[#110D20] px-2 py-1">
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#00D6A0]/35 bg-[#0D1523] px-2 py-1">
                 {hideSecretCard ? (
-                  <div className="flex h-6 w-6 items-center justify-center rounded bg-[#21183A] text-[#C4A7FF] text-[10px] font-bold">
+                  <div className="flex h-6 w-6 items-center justify-center rounded bg-[#121E2E] text-[#70F0C4] text-[10px] font-bold">
                     ?
                   </div>
                 ) : (
@@ -83,10 +83,10 @@ export function FindPersonBoard({
                   </div>
                 )}
                 <div className="leading-none">
-                  <p className="text-[9px] uppercase tracking-wider text-[#A69BBE]">
+                  <p className="text-[9px] uppercase tracking-wider text-[#A6B3C5]">
                     Secret
                   </p>
-                  <p className="text-[11px] font-bold text-[#F5F0FF]">
+                  <p className="text-[11px] font-bold text-[#F4F7FA]">
                     {hideSecretCard ? "Hidden" : myCharacter.name}
                   </p>
                 </div>
@@ -94,7 +94,7 @@ export function FindPersonBoard({
                   type="button"
                   onClick={onToggleHideSecret}
                   title={hideSecretCard ? "Show your card" : "Hide your card"}
-                  className="rounded p-0.5 text-[#A69BBE] hover:bg-[#21183A] hover:text-[#F5F0FF] cursor-pointer"
+                  className="rounded p-0.5 text-[#A6B3C5] hover:bg-[#121E2E] hover:text-[#F4F7FA] cursor-pointer"
                 >
                   {hideSecretCard ? (
                     <Eye className="h-3.5 w-3.5" />
@@ -105,8 +105,8 @@ export function FindPersonBoard({
               </div>
             )}
 
-            <span className="rounded-lg border border-[#302442] bg-[#110D20] px-2 py-1 text-[11px] font-semibold text-[#F5F0FF]">
-              <span className="text-[#35C98A] font-black">{activeCount}</span>/
+            <span className="rounded-lg border border-[#1E334D] bg-[#0D1523] px-2 py-1 text-[11px] font-semibold text-[#F4F7FA]">
+              <span className="text-[#00D6A0] font-black">{activeCount}</span>/
               {characters.length}
             </span>
           </div>
@@ -117,7 +117,7 @@ export function FindPersonBoard({
                 type="button"
                 onClick={onShuffleBoard}
                 title="Randomly shuffle cards"
-                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#302442] bg-[#110D20] px-2.5 text-[11px] font-semibold text-[#C4A7FF] hover:bg-[#21183A] hover:text-[#F5F0FF] cursor-pointer"
+                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#1E334D] bg-[#0D1523] px-2.5 text-[11px] font-semibold text-[#70F0C4] hover:bg-[#121E2E] hover:text-[#F4F7FA] cursor-pointer"
               >
                 <Shuffle className="h-3 w-3" />
                 <span>Shuffle</span>
@@ -129,7 +129,7 @@ export function FindPersonBoard({
                 type="button"
                 disabled={!canUndo}
                 onClick={onUndoElimination}
-                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#302442] bg-[#110D20] px-2.5 text-[11px] font-semibold text-[#F5F0FF] hover:bg-[#21183A] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#1E334D] bg-[#0D1523] px-2.5 text-[11px] font-semibold text-[#F4F7FA] hover:bg-[#121E2E] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Undo</span>
@@ -143,7 +143,7 @@ export function FindPersonBoard({
                 className={`inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold transition-colors cursor-pointer ${
                   guessMode
                     ? "bg-rose-600 text-white shadow-md shadow-rose-500/25"
-                    : "bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] text-white hover:brightness-110"
+                    : "bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] text-[#080D16] hover:brightness-110"
                 }`}
               >
                 <Target className="h-3 w-3" />
@@ -199,25 +199,25 @@ export function FindPersonBoard({
               className={`group relative h-full min-h-0 flex flex-col overflow-hidden rounded-lg sm:rounded-xl border text-left transition-all duration-150 ${
                 mode === "selecting"
                   ? isSelectedSetup
-                    ? "border-[#35C98A] bg-[#21183A] ring-2 ring-[#35C98A]/60 shadow-md shadow-[#35C98A]/15"
-                    : "border-[#302442] bg-[#17102B] hover:border-[#A855F7]"
+                    ? "border-[#00D6A0] bg-[#121E2E] ring-2 ring-[#00D6A0]/60 shadow-md shadow-[#00D6A0]/15"
+                    : "border-[#1E334D] bg-[#101B2B] hover:border-[#00D6A0]"
                   : isEliminated
-                    ? "border-[#302442]/45 bg-[#0F0A1D] opacity-35 grayscale"
+                    ? "border-[#1E334D]/45 bg-[#080D16] opacity-35 grayscale"
                     : guessMode
-                      ? "border-rose-400/75 bg-[#21183A] hover:ring-2 hover:ring-rose-500/70"
-                      : "border-[#302442] bg-[#17102B] hover:border-[#A855F7]/70"
+                      ? "border-rose-400/75 bg-[#121E2E] hover:ring-2 hover:ring-rose-500/70"
+                      : "border-[#1E334D] bg-[#101B2B] hover:border-[#00D6A0]/70"
               } disabled:cursor-default cursor-pointer active:scale-[0.97]`}
             >
               {/* Status Badges */}
               {isSelectedSetup && (
-                <span className="absolute right-1 top-1 z-10 inline-flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#35C98A] text-[#0B0718]">
+                <span className="absolute right-1 top-1 z-10 inline-flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#00D6A0] text-[#080D16]">
                   <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 </span>
               )}
 
               {mode === "playing" && isEliminated && (
-                <span className="absolute inset-0 z-10 flex items-center justify-center bg-[#0B0718]/45">
-                  <span className="rounded border border-[#F16B80]/50 bg-[#17102B]/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#F16B80]">
+                <span className="absolute inset-0 z-10 flex items-center justify-center bg-[#080D16]/45">
+                  <span className="rounded border border-[#FB7185]/50 bg-[#101B2B]/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FB7185]">
                     Out
                   </span>
                 </span>
@@ -232,8 +232,8 @@ export function FindPersonBoard({
               </div>
 
               {/* Compact Character Name */}
-              <div className="shrink-0 w-full px-1 py-0.5 sm:py-1 text-center border-t border-[#302442]/60 bg-[#110D20]/85">
-                <p className="truncate text-[10px] sm:text-[11px] font-bold text-[#F5F0FF] leading-tight">
+              <div className="shrink-0 w-full px-1 py-0.5 sm:py-1 text-center border-t border-[#1E334D]/60 bg-[#0D1523]/85">
+                <p className="truncate text-[10px] sm:text-[11px] font-bold text-[#F4F7FA] leading-tight">
                   {char.name}
                 </p>
               </div>

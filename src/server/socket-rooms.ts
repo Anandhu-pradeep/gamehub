@@ -32,16 +32,29 @@ import {
   toParPlayerView,
 } from "./police-and-robber-engine";
 import type { ParActionPayload } from "../game/police-and-robber/types";
+import {
+  BingoRoomState,
+  createBingoRoomState,
+  handleBingoAction,
+  MAX_BINGO_PLAYERS,
+  MIN_BINGO_PLAYERS,
+  syncBingoParticipants,
+  toBingoPlayerView,
+} from "./bingo-engine";
+import type { BingoActionPayload } from "../game/bingo/types";
 
-const DEFAULT_MAX_PLAYERS = 6;
+const DEFAULT_MAX_PLAYERS = 8;
+const TIC_TAC_MAX_PLAYERS = 6;
 const IMPOSTER_MAX_PLAYERS = 8;
 const FTP_MAX_PLAYERS = 2;
 
 function getMaxPlayersForGame(slug: string | null): number {
+  if (slug === "tic-tac") return TIC_TAC_MAX_PLAYERS;
   if (slug === "imposter") return IMPOSTER_MAX_PLAYERS;
   if (slug === "find-the-person") return FTP_MAX_PLAYERS;
   if (slug === "donkey-master") return MAX_DONKEY_PLAYERS;
   if (slug === "police-and-robber") return MAX_PAR_PLAYERS;
+  if (slug === "bingo") return MAX_BINGO_PLAYERS;
   return DEFAULT_MAX_PLAYERS;
 }
 const ROOM_INACTIVITY_TTL_MS = 30 * 60 * 1000; // 30 minutes
@@ -73,6 +86,12 @@ interface InternalRoom {
   donkeyState?: DonkeyRoomState;
   parState?: ParRoomState;
   parAutoTimer?: ReturnType<typeof setTimeout>;
+  bingoState?: BingoRoomState;
+  bingoRotation?: {
+    gameNumber: number;
+    previousGameRosterIds: string[];
+    previousStarterId: string | null;
+  };
   createdAt: number;
   lastActivityAt: number;
 }
@@ -170,6 +189,26 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     }
   };
 
+  const broadcastBingoState = (room: InternalRoom) => {
+    if (!room.bingoState) return;
+    syncBingoParticipants(room.bingoState, room.players);
+    room.bingoRotation = {
+      gameNumber: room.bingoState.gameNumber,
+      previousGameRosterIds:
+        room.bingoState.previousGameRosterIds.length > 0
+          ? room.bingoState.previousGameRosterIds
+          : room.bingoState.participantIds,
+      previousStarterId:
+        room.bingoState.previousStarterId ?? room.bingoState.scheduledStarterId,
+    };
+    for (const player of room.players) {
+      io.to(player.socketId).emit(
+        "bingo:state",
+        toBingoPlayerView(room.bingoState, player.id)
+      );
+    }
+  };
+
   const removePlayerById = (roomCode: string, targetPlayerId: string) => {
     const room = roomsByCode.get(roomCode);
     if (!room) return;
@@ -212,6 +251,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     broadcastFtpState(room);
     broadcastDonkeyState(room);
     broadcastParState(room);
+    broadcastBingoState(room);
   };
 
   const removeSocketFromCurrentRoom = (socket: Socket) => {
@@ -411,6 +451,15 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
           broadcastFtpState(room);
           broadcastDonkeyState(room);
           broadcastParState(room);
+          broadcastBingoState(room);
+          return;
+        }
+
+        if (room.status === "playing" && room.selectedGameSlug === "bingo") {
+          ack?.({
+            ok: false,
+            error: "This Bingo match has already started and the player list is locked.",
+          });
           return;
         }
 
@@ -451,6 +500,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         broadcastFtpState(room);
         broadcastDonkeyState(room);
         broadcastParState(room);
+        broadcastBingoState(room);
       }
     );
 
@@ -501,6 +551,11 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
 
       if (!gameSlug) return;
 
+      if (gameSlug === "bingo") {
+        if (room.players.length < MIN_BINGO_PLAYERS) return;
+        if (!room.players.every((p) => Boolean(p.ready))) return;
+      }
+
       room.selectedGameSlug = gameSlug;
       room.status = "playing";
       room.exitedPlayers = [];
@@ -518,6 +573,10 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         gameSlug === "police-and-robber"
           ? createParRoomState(room.players)
           : undefined;
+      room.bingoState =
+        gameSlug === "bingo"
+          ? createBingoRoomState(room.players, room.bingoRotation)
+          : undefined;
       room.lastActivityAt = Date.now();
 
       const snapshot = toSnapshot(room);
@@ -529,6 +588,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       broadcastFtpState(room);
       broadcastDonkeyState(room);
       broadcastParState(room);
+      broadcastBingoState(room);
     });
 
     socket.on("room:return_lobby", () => {
@@ -545,9 +605,69 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       room.ftpState = undefined;
       room.donkeyState = undefined;
       room.parState = undefined;
+      room.bingoState = undefined;
       room.lastActivityAt = Date.now();
       io.to(room.roomId).emit("room:updated", toSnapshot(room));
     });
+
+    socket.on("bingo:request_state", () => {
+      const code = socketToRoomCode.get(socket.id);
+      if (!code) return;
+      const room = roomsByCode.get(code);
+      if (!room) return;
+      const sender = room.players.find((p) => p.socketId === socket.id);
+      if (!sender) return;
+
+      if (!room.bingoState && room.selectedGameSlug === "bingo") {
+        room.bingoState = createBingoRoomState(room.players, room.bingoRotation);
+      }
+      if (!room.bingoState) return;
+      syncBingoParticipants(room.bingoState, room.players);
+      socket.emit("bingo:state", toBingoPlayerView(room.bingoState, sender.id));
+    });
+
+    socket.on(
+      "bingo:action",
+      (
+        payload: BingoActionPayload,
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const code = socketToRoomCode.get(socket.id);
+        if (!code) {
+          ack?.({ ok: false, error: "Not connected to an active room." });
+          return;
+        }
+        const room = roomsByCode.get(code);
+        if (!room) {
+          ack?.({ ok: false, error: "Multiplayer room not found." });
+          return;
+        }
+        const sender = room.players.find((p) => p.socketId === socket.id);
+        if (!sender) {
+          ack?.({ ok: false, error: "Player session not found in room." });
+          return;
+        }
+        if (!room.bingoState) {
+          if (room.selectedGameSlug === "bingo") {
+            room.bingoState = createBingoRoomState(room.players, room.bingoRotation);
+          } else {
+            ack?.({ ok: false, error: "Bingo match is not active." });
+            return;
+          }
+        }
+        const res = handleBingoAction(
+          room.bingoState,
+          sender.id,
+          room.players,
+          payload
+        );
+        room.lastActivityAt = Date.now();
+        ack?.(res);
+        if (res.ok) {
+          broadcastBingoState(room);
+        }
+      }
+    );
 
     socket.on("par:request_state", () => {
       const code = socketToRoomCode.get(socket.id);

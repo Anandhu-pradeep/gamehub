@@ -140,9 +140,9 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
 
   if (!view) {
     return (
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#302442] bg-[#17102B] p-8 text-center space-y-3 shadow-2xl">
-        <Loader2 className="h-7 w-7 animate-spin text-[#A855F7] mx-auto" />
-        <p className="text-sm font-semibold text-[#F5F0FF]">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#1E334D] bg-[#101B2B] p-8 text-center space-y-3 shadow-2xl">
+        <Loader2 className="h-7 w-7 animate-spin text-[#00D6A0] mx-auto" />
+        <p className="text-sm font-semibold text-[#F4F7FA]">
           Dealing Donkey Master table...
         </p>
       </div>
@@ -151,17 +151,17 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
 
   if (view.phase === "waiting_players") {
     return (
-      <div className="mx-auto w-full max-w-lg rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+      <div className="mx-auto w-full max-w-lg rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 sm:p-8 text-center space-y-5 shadow-2xl">
         <Badge variant="green">
           Room {room.roomCode} · {room.players.length} / 7 Players
         </Badge>
         <div className="space-y-1.5">
-          <h2 className="text-xl font-black text-[#F5F0FF]">
+          <h2 className="text-xl font-black text-[#F4F7FA]">
             Waiting for Players (Min 3)
           </h2>
-          <p className="text-xs sm:text-sm text-[#A69BBE]">
+          <p className="text-xs sm:text-sm text-[#A6B3C5]">
             Indian Donkey Master requires 3 to 7 players. Share room code{" "}
-            <span className="font-mono font-bold text-[#F5F0FF]">
+            <span className="font-mono font-bold text-[#F4F7FA]">
               {room.roomCode}
             </span>{" "}
             — the 52-card deck deals automatically once 3 players are seated!
@@ -171,11 +171,11 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
           {room.players.map((p) => (
             <span
               key={p.id}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#302442] bg-[#110D20] px-3 py-1.5 text-xs font-semibold text-[#F5F0FF]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E334D] bg-[#0D1523] px-3 py-1.5 text-xs font-semibold text-[#F4F7FA]"
             >
-              <span className="h-2 w-2 rounded-full bg-[#35C98A]" />
+              <span className="h-2 w-2 rounded-full bg-[#00D6A0]" />
               <span>{p.name}</span>
-              {p.isHost && <Crown className="h-3 w-3 text-[#A855F7]" />}
+              {p.isHost && <Crown className="h-3 w-3 text-[#00D6A0]" />}
             </span>
           ))}
         </div>
@@ -227,7 +227,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-1.5 sm:gap-2.5 w-full max-w-6xl mx-auto">
       {/* Compact Top Status Bar */}
-      <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+      <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Badge variant="violet">Room {room.roomCode}</Badge>
           <Badge variant="muted" className="gap-1">
@@ -239,10 +239,10 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
             view.phase === "finished"
-              ? "bg-[#35C98A]/20 text-[#35C98A]"
+              ? "bg-[#00D6A0]/20 text-[#00D6A0]"
               : isMyTurn
-                ? "bg-[#35C98A]/20 text-[#35C98A] ring-1 ring-[#35C98A]/50"
-                : "border border-[#302442] bg-[#110D20] text-[#C4A7FF]"
+                ? "bg-[#00D6A0]/20 text-[#00D6A0] ring-1 ring-[#00D6A0]/50"
+                : "border border-[#1E334D] bg-[#0D1523] text-[#70F0C4]"
           }`}
         >
           {turnPrompt}
@@ -250,7 +250,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
       </div>
 
       {actionError && (
-        <div className="shrink-0 rounded-xl border border-[#F16B80]/40 bg-[#F16B80]/10 px-3 py-1.5 text-xs text-[#F16B80] flex items-center gap-2">
+        <div className="shrink-0 rounded-xl border border-[#FB7185]/40 bg-[#FB7185]/10 px-3 py-1.5 text-xs text-[#FB7185] flex items-center gap-2">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           <span>{actionError}</span>
         </div>
@@ -269,25 +269,25 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
                 opp.isDonkey
                   ? "border-rose-500/70 bg-rose-950/30"
                   : opp.isSafe
-                    ? "border-[#35C98A]/50 bg-[#11241E]/80"
+                    ? "border-[#00D6A0]/50 bg-[#11241E]/80"
                     : isTurn
-                      ? "border-[#A855F7] bg-[#21183A] ring-2 ring-[#A855F7]/35"
-                      : "border-[#302442] bg-[#17102B]"
+                      ? "border-[#00D6A0] bg-[#121E2E] ring-2 ring-[#00D6A0]/35"
+                      : "border-[#1E334D] bg-[#101B2B]"
               } ${opp.disconnected ? "opacity-50" : ""}`}
             >
               <div className="flex items-center justify-between gap-1">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#A855F7]/20 border border-[#A855F7]/40 text-[10px] font-black text-[#F5F0FF]">
+                  <div className="flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#00D6A0]/20 border border-[#00D6A0]/40 text-[10px] font-black text-[#080D16]">
                     {opp.name.slice(0, 1).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-[11px] font-bold text-[#F5F0FF] leading-tight">
+                    <p className="truncate text-[11px] font-bold text-[#F4F7FA] leading-tight">
                       {opp.name}
                     </p>
                     <motion.p
                       key={opp.cardCount}
-                      initial={{ scale: 1.25, color: "#C4A7FF" }}
-                      animate={{ scale: 1, color: "#A69BBE" }}
+                      initial={{ scale: 1.25, color: "#70F0C4" }}
+                      animate={{ scale: 1, color: "#A6B3C5" }}
                       className="text-[9px] sm:text-[10px] leading-tight"
                     >
                       {opp.disconnected
@@ -299,13 +299,13 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
                   </div>
                 </div>
                 {opp.isHost && (
-                  <Crown className="h-3 w-3 text-[#A855F7] shrink-0" />
+                  <Crown className="h-3 w-3 text-[#00D6A0] shrink-0" />
                 )}
               </div>
 
               <div className="hidden sm:flex items-center justify-between">
                 {opp.isSafe ? (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#35C98A]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#35C98A]">
+                  <span className="inline-flex items-center gap-1 rounded bg-[#00D6A0]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#00D6A0]">
                     <CheckCircle2 className="h-2.5 w-2.5" />
                     SAFE
                   </span>
@@ -319,7 +319,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
                 )}
 
                 {isTurn && (
-                  <span className="rounded bg-[#A855F7] px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-white animate-pulse">
+                  <span className="rounded bg-[#00D6A0] px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-[#080D16] animate-pulse">
                     Turn
                   </span>
                 )}
@@ -330,15 +330,15 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
       </div>
 
       {/* Adaptive Center Felt Card Table (Fills Remaining Middle Height Cleanly) */}
-      <div className="flex-1 min-h-0 relative overflow-hidden rounded-2xl border-2 border-[#302442] bg-[radial-gradient(ellipse_at_center,_#18362B_0%,_#111926_58%,_#0B0718_100%)] p-3 sm:p-5 flex flex-col justify-between shadow-2xl">
+      <div className="flex-1 min-h-0 relative overflow-hidden rounded-2xl border-2 border-[#1E334D] bg-[radial-gradient(ellipse_at_center,_#18362B_0%,_#0D1523_58%,_#080D16_100%)] p-3 sm:p-5 flex flex-col justify-between shadow-2xl">
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-0.5 sm:py-1 font-semibold text-[#F5F0FF]">
-            <Users className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#35C98A]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-0.5 sm:py-1 font-semibold text-[#F4F7FA]">
+            <Users className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#00D6A0]" />
             <span>Center Pile ({view.tablePile.length})</span>
           </span>
 
           {view.leadSuit && (
-            <span className="rounded-full border border-[#A855F7]/40 bg-[#17102B]/90 px-2.5 py-0.5 sm:py-1 font-bold text-[#C4A7FF]">
+            <span className="rounded-full border border-[#00D6A0]/40 bg-[#101B2B]/90 px-2.5 py-0.5 sm:py-1 font-bold text-[#70F0C4]">
               Led: {formatSuitSymbol(view.leadSuit)}{" "}
               <span className="capitalize">{view.leadSuit}</span>
             </span>
@@ -369,7 +369,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
                   className={`rounded-full px-3 py-1 text-xs font-bold shadow-lg ${
                     transitionFx.mode === "pickup"
                       ? "bg-rose-600/90 text-white"
-                      : "bg-[#35C98A]/90 text-[#0B0718]"
+                      : "bg-[#00D6A0]/90 text-[#080D16]"
                   }`}
                 >
                   {transitionFx.label}
@@ -380,15 +380,15 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
                 key="empty-table"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="text-center space-y-1 text-xs text-[#A69BBE]"
+                className="text-center space-y-1 text-xs text-[#A6B3C5]"
               >
-                <p className="font-semibold text-[#F5F0FF]/85">
+                <p className="font-semibold text-[#F4F7FA]/85">
                   {view.trickNumber === 1
                     ? "Trick #1 awaits A♠"
                     : `Trick #${view.trickNumber} — ${currentTurnPlayer?.name || "Leader"} to lead`}
                 </p>
                 {view.lastEventText && (
-                  <p className="text-[11px] text-[#C4A7FF]">
+                  <p className="text-[11px] text-[#70F0C4]">
                     <Sparkles className="inline h-3 w-3 mr-1" />
                     {view.lastEventText}
                   </p>
@@ -406,7 +406,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
           </AnimatePresence>
         </div>
 
-        <div className="shrink-0 text-[10px] sm:text-[11px] text-[#A69BBE]/80 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-1.5">
+        <div className="shrink-0 text-[10px] sm:text-[11px] text-[#A6B3C5]/80 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-1.5">
           <span>Empty hand = SAFE</span>
           <span>Last holding cards = Donkey</span>
         </div>
@@ -414,10 +414,10 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
 
       {/* Current Player Animated Hand (Non-Scrollable Compact Rows) */}
       {view.isParticipant ? (
-        <div className="shrink-0 rounded-2xl border border-[#302442] bg-[#17102B] px-3 py-2.5 sm:px-4 sm:py-3 space-y-2 shadow-xl">
+        <div className="shrink-0 rounded-2xl border border-[#1E334D] bg-[#101B2B] px-3 py-2.5 sm:px-4 sm:py-3 space-y-2 shadow-xl">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-sm font-bold text-[#F5F0FF]">
+              <span className="text-xs sm:text-sm font-bold text-[#F4F7FA]">
                 Your Hand ({view.myHand.length})
               </span>
               {selfSummary?.isSafe && (
@@ -428,7 +428,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
               )}
             </div>
             {isMyTurn && (
-              <span className="text-[11px] text-[#35C98A] font-semibold">
+              <span className="text-[11px] text-[#00D6A0] font-semibold">
                 {view.playableCardIds.length} playable
               </span>
             )}
@@ -438,7 +438,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
             <motion.div
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="rounded-xl border border-[#35C98A]/40 bg-[#35C98A]/10 py-4 text-center text-xs sm:text-sm font-bold text-[#35C98A]"
+              className="rounded-xl border border-[#00D6A0]/40 bg-[#00D6A0]/10 py-4 text-center text-xs sm:text-sm font-bold text-[#00D6A0]"
             >
               You emptied your hand! You are SAFE from being the Donkey!
             </motion.div>
@@ -470,14 +470,14 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
           )}
         </div>
       ) : (
-        <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] p-3 text-center text-xs text-[#A69BBE]">
+        <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] p-3 text-center text-xs text-[#A6B3C5]">
           You are spectating this room. Player hands are private.
         </div>
       )}
 
       {/* Match Results / Donkey Announcement Modal */}
       <Dialog open={view.phase === "finished"}>
-        <DialogContent className="max-w-md border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-5">
+        <DialogContent className="max-w-md border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-5">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/50 bg-amber-500/15 text-amber-300">
             <Trophy className="h-7 w-7" />
           </div>
@@ -488,20 +488,20 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
                 ? `${donkeyPlayer.name} is the DONKEY!`
                 : "Match Complete!"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-center text-[#A69BBE]">
+            <DialogDescription className="text-xs text-center text-[#A6B3C5]">
               {winnerPlayer
                 ? `${winnerPlayer.name} emptied their hand 1st and won the round.`
                 : "Round finished."}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-2 rounded-xl border border-[#302442] bg-[#110D20] p-4 text-left">
+          <div className="space-y-2 rounded-xl border border-[#1E334D] bg-[#0D1523] p-4 text-left">
             {view.players.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between text-xs py-1 border-b last:border-b-0 border-[#302442]/60"
+                className="flex items-center justify-between text-xs py-1 border-b last:border-b-0 border-[#1E334D]/60"
               >
-                <span className="font-bold text-[#F5F0FF]">
+                <span className="font-bold text-[#F4F7FA]">
                   {p.name}
                   {p.id === playerId ? " (You)" : ""}
                 </span>
@@ -510,11 +510,11 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
                     DONKEY ({p.cardCount} cards left)
                   </span>
                 ) : p.isSafe ? (
-                  <span className="rounded-full bg-[#35C98A]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#35C98A]">
+                  <span className="rounded-full bg-[#00D6A0]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#00D6A0]">
                     SAFE #{p.safeRank}
                   </span>
                 ) : (
-                  <span className="text-[#716783]">Left</span>
+                  <span className="text-[#718096]">Left</span>
                 )}
               </div>
             ))}
@@ -525,7 +525,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
               <button
                 type="button"
                 onClick={() => dispatchAction({ type: "new_match" })}
-                className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#A855F7] px-4 text-sm font-semibold text-white hover:bg-[#8B5CF6] cursor-pointer"
+                className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#00D6A0] px-4 text-sm font-semibold text-[#080D16] hover:bg-[#00C8D7] cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Play Again</span>
@@ -534,7 +534,7 @@ export function DonkeyMasterGame({ onExitGame }: DonkeyMasterGameProps) {
             <button
               type="button"
               onClick={onExitGame}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#302442] bg-[#110D20] px-4 text-sm font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#1E334D] bg-[#0D1523] px-4 text-sm font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span>Exit</span>

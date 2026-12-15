@@ -1,22 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Sora, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sora = Sora({
+  variable: "--font-sora",
   subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+});
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "GAMEHUB — PLAY YOUR WAY.",
+  title: "GameHub — One place. Countless ways to play.",
   description:
-    "Discover and play instant browser games or launch private multiplayer rooms with friends on GAMEHUB.",
+    "Discover and play instant browser games or launch private multiplayer rooms with friends on GameHub.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://gamehub.anandhupradeep.com"
   ),
@@ -30,9 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${inter.variable} ${sora.variable} ${spaceGrotesk.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full flex flex-col bg-[#0B0718] text-[#F5F0FF]">
+      <body className="min-h-full flex flex-col bg-[#080D16] text-[#F4F7FA]">
         <AppProviders>
           <div id="gamehub-root" className="min-h-full flex flex-col">
             {children}

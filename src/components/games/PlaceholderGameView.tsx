@@ -7,22 +7,22 @@ import { Badge } from "@/components/ui/badge";
 
 export function PlaceholderGameView({ game }: { game: Game }) {
   return (
-    <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-10 text-center space-y-5">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A855F7]/40 bg-[#A855F7]/10 text-[#A855F7]">
+    <div className="rounded-[20px] border border-white/10 bg-[#101B2B]/90 p-6 sm:p-10 text-center space-y-5 backdrop-blur-md">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[16px] border border-[#00C8D7]/35 bg-[#00C8D7]/10 text-[#00C8D7]">
         <Hammer className="h-7 w-7" />
       </div>
 
       <div className="space-y-2 max-w-lg mx-auto">
-        <Badge variant="red" className="gap-1.5">
+        <Badge variant="violet" className="gap-1.5">
           <Sparkles className="h-3 w-3" />
           Coming Soon to GameHub
         </Badge>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#F5F0FF]">
+        <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#F4F7FA]">
           {game.title} is in active development
         </h2>
-        <p className="text-sm text-[#A69BBE] leading-relaxed">
+        <p className="text-sm text-[#A6B3C5] leading-relaxed">
           This title is registered in the GameHub catalogue by{" "}
-          <span className="text-[#F5F0FF] font-semibold">{game.authorName}</span>{" "}
+          <span className="text-[#F4F7FA] font-semibold">{game.authorName}</span>{" "}
           and will launch directly on this route once its playable build ships.
         </p>
       </div>
@@ -31,7 +31,7 @@ export function PlaceholderGameView({ game }: { game: Game }) {
         <Button variant="secondary" asChild>
           <Link href="/">
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to GameHub</span>
+            <span>Back to Home</span>
           </Link>
         </Button>
       </div>

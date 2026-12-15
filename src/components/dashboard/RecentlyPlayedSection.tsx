@@ -42,15 +42,15 @@ export function RecentlyPlayedSection({
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Clock className="h-4 w-4 text-[#A855F7]" />
-          <h2 className="text-lg font-bold tracking-tight text-[#F5F0FF]">
+          <Clock className="h-4 w-4 text-[#00C8D7]" />
+          <h2 className="font-heading text-lg font-bold tracking-tight text-[#F4F7FA]">
             Recently Played
           </h2>
         </div>
 
         <Link
           href="/recently-played"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#C4A7FF] hover:text-[#F5F0FF] transition-colors"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#00D6A0] hover:text-[#70F0C4] transition-colors"
         >
           <span>View All</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -58,22 +58,22 @@ export function RecentlyPlayedSection({
       </div>
 
       {recentGames.length === 0 ? (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-[#302442] bg-[#17102B]/60 px-5 py-5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-[#101B2B]/70 px-5 py-4 backdrop-blur-md">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#302442] bg-[#21183A] text-[#C4A7FF]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-white/10 bg-[#142638] text-[#00D6A0]">
               <Gamepad2 className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#F5F0FF]">
+              <p className="text-sm font-semibold text-[#F4F7FA]">
                 No recently played games yet
               </p>
-              <p className="text-xs text-[#A69BBE]">
+              <p className="text-xs text-[#A6B3C5]">
                 Launch any title below and your recent sessions will appear right here.
               </p>
             </div>
           </div>
           <Button variant="secondary" size="sm" asChild>
-            <Link href="/games">Browse Games</Link>
+            <Link href="/games">Browse Catalogue</Link>
           </Button>
         </div>
       ) : (
@@ -81,7 +81,7 @@ export function RecentlyPlayedSection({
           {recentGames.slice(0, 4).map(({ game, launchedAt }) => (
             <div
               key={game.id}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-[#302442] bg-[#17102B] p-2.5 transition-all hover:border-[#A855F7]/60 hover:bg-[#21183A]"
+              className="group flex items-center justify-between gap-3 rounded-[16px] border border-white/10 bg-[#101B2B]/90 p-2.5 transition-all hover:border-[#00D6A0]/45 hover:bg-[#121E2E]"
             >
               <Link
                 href={`/games/${game.slug}`}
@@ -92,13 +92,13 @@ export function RecentlyPlayedSection({
                   src={game.thumbnailUrl}
                   alt={game.title}
                   loading="lazy"
-                  className="h-14 w-20 rounded-lg object-cover bg-[#0B0718] shrink-0"
+                  className="h-14 w-20 rounded-[10px] object-cover bg-[#080D16] shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#F5F0FF]">
+                  <p className="truncate font-heading text-sm font-bold text-[#F4F7FA] group-hover:text-[#00D6A0] transition-colors">
                     {game.title}
                   </p>
-                  <p className="truncate text-[11px] text-[#A69BBE]">
+                  <p className="truncate text-[11px] font-stats text-[#A6B3C5]">
                     Played {formatLastPlayed(launchedAt)}
                   </p>
                 </div>
@@ -107,14 +107,14 @@ export function RecentlyPlayedSection({
               <Button
                 size="sm"
                 onClick={() => onPlayGame(game)}
-                className="shrink-0 gap-1.5"
+                className="shrink-0 gap-1"
               >
                 {game.gameType === "external" ? (
                   <ExternalLink className="h-3.5 w-3.5" />
                 ) : (
                   <Play className="h-3.5 w-3.5 fill-current" />
                 )}
-                <span>Play Again</span>
+                <span>Play</span>
               </Button>
             </div>
           ))}

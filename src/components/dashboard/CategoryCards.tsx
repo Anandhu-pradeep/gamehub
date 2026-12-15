@@ -19,57 +19,57 @@ const CATEGORY_CARDS = [
     name: "Action",
     href: "/games?category=Action",
     icon: Sword,
-    subtitle: "High-stakes combat & stealth",
-    gradient: "from-[#2A143D] via-[#17102B] to-[#0B0718]",
+    subtitle: "High-stakes combat & reflexes",
+    gradient: "from-[#142638] via-[#101B2B] to-[#080D16]",
   },
   {
     name: "Adventure",
     href: "/games?category=Adventure",
     icon: Compass,
-    subtitle: "Atmospheric worlds & lore",
-    gradient: "from-[#1E163B] via-[#17102B] to-[#0B0718]",
+    subtitle: "Atmospheric worlds & quests",
+    gradient: "from-[#12263A] via-[#101B2B] to-[#080D16]",
   },
   {
     name: "Racing",
     href: "/games?category=Racing",
     icon: Gauge,
     subtitle: "Midnight circuits & drift",
-    gradient: "from-[#2E1335] via-[#17102B] to-[#0B0718]",
+    gradient: "from-[#0E2434] via-[#101B2B] to-[#080D16]",
   },
   {
     name: "Puzzle",
     href: "/games?category=Puzzle",
     icon: Puzzle,
     subtitle: "Optics & spatial logic",
-    gradient: "from-[#1A1C3E] via-[#17102B] to-[#0B0718]",
+    gradient: "from-[#122238] via-[#101B2B] to-[#080D16]",
   },
   {
     name: "Strategy",
     href: "/games?category=Strategy",
     icon: Brain,
-    subtitle: "Tactical head-to-head play",
-    gradient: "from-[#281542] via-[#17102B] to-[#0B0718]",
+    subtitle: "Tactical & social deduction",
+    gradient: "from-[#0F2730] via-[#101B2B] to-[#080D16]",
   },
   {
     name: "Arcade",
     href: "/games?category=Arcade",
     icon: Zap,
     subtitle: "Fast reflexes & precision",
-    gradient: "from-[#2B1438] via-[#17102B] to-[#0B0718]",
+    gradient: "from-[#102935] via-[#101B2B] to-[#080D16]",
   },
   {
     name: "Casual",
     href: "/games?category=Casual",
     icon: Coffee,
     subtitle: "Instant drop-in sessions",
-    gradient: "from-[#22173F] via-[#17102B] to-[#0B0718]",
+    gradient: "from-[#112432] via-[#101B2B] to-[#080D16]",
   },
   {
     name: "Multiplayer",
     href: "/games?multiplayer=1",
     icon: Users,
-    subtitle: "Rooms up to 6 players",
-    gradient: "from-[#17283A] via-[#17102B] to-[#0B0718]",
+    subtitle: "Private rooms with friends",
+    gradient: "from-[#0D2C2B] via-[#101B2B] to-[#080D16]",
   },
 ];
 
@@ -77,23 +77,26 @@ export function CategoryCards({ games }: { games: Game[] }) {
   return (
     <section id="categories" className="space-y-4 scroll-mt-24">
       <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold tracking-tight text-[#F5F0FF]">
-            Popular Categories
-          </h2>
-          <p className="text-xs text-[#A69BBE]">
-            Explore curated collections across every genre
-          </p>
+        <div className="flex items-center gap-2.5">
+          <span className="h-5 w-1 rounded-full bg-[#00C8D7]" />
+          <div>
+            <h2 className="font-heading text-lg font-bold tracking-tight text-[#F4F7FA]">
+              Browse by Category
+            </h2>
+            <p className="text-xs text-[#A6B3C5]">
+              Jump into curated genres across GameHub
+            </p>
+          </div>
         </div>
         <Link
           href="/games"
-          className="text-xs font-semibold text-[#C4A7FF] hover:text-[#F5F0FF]"
+          className="text-xs font-semibold text-[#00D6A0] hover:text-[#70F0C4]"
         >
           View Catalogue
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         {CATEGORY_CARDS.map((item) => {
           const Icon = item.icon;
           const matching =
@@ -107,7 +110,7 @@ export function CategoryCards({ games }: { games: Game[] }) {
             <Link
               key={item.name}
               href={item.href}
-              className={`group relative aspect-[16/10] overflow-hidden rounded-xl border border-[#302442] bg-gradient-to-br ${item.gradient} transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A855F7]/80`}
+              className={`group relative aspect-[16/10] overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br ${item.gradient} transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00D6A0]/50`}
             >
               {coverImage && (
                 <>
@@ -116,27 +119,27 @@ export function CategoryCards({ games }: { games: Game[] }) {
                     src={coverImage}
                     alt={item.name}
                     loading="lazy"
-                    className="h-full w-full object-cover opacity-55 transition-all duration-500 group-hover:scale-105 group-hover:opacity-75"
+                    className="h-full w-full object-cover opacity-45 transition-all duration-500 group-hover:scale-105 group-hover:opacity-65"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0718] via-[#0B0718]/60 to-[#17102B]/40" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080D16]/95 via-[#080D16]/60 to-transparent" />
                 </>
               )}
 
-              <div className="absolute inset-0 flex flex-col justify-between p-3.5 sm:p-4">
+              <div className="relative z-10 flex h-full flex-col justify-between p-3.5 sm:p-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#302442] bg-[#110D20]/85 text-[#C4A7FF] backdrop-blur-md group-hover:border-[#A855F7]/60 group-hover:text-[#F5F0FF]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-white/10 bg-[#0D1523]/90 text-[#00D6A0] backdrop-blur-sm">
                     <Icon className="h-4 w-4" />
-                  </div>
-                  <span className="rounded-md bg-[#110D20]/80 px-2 py-0.5 text-[10px] font-semibold text-[#A69BBE] border border-[#302442]">
-                    {count} {count === 1 ? "title" : "titles"}
+                  </span>
+                  <span className="rounded-full border border-white/10 bg-[#080D16]/85 px-2.5 py-0.5 text-[10px] font-stats font-semibold text-[#A6B3C5]">
+                    {count} {count === 1 ? "game" : "games"}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#F5F0FF]">
+                  <p className="font-heading text-sm sm:text-base font-bold text-[#F4F7FA] group-hover:text-[#00D6A0] transition-colors">
                     {item.name}
-                  </h3>
-                  <p className="text-[11px] text-[#A69BBE] line-clamp-1">
+                  </p>
+                  <p className="line-clamp-1 text-[11px] text-[#A6B3C5]">
                     {item.subtitle}
                   </p>
                 </div>

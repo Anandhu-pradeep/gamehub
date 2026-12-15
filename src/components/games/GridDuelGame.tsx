@@ -185,9 +185,9 @@ export function GridDuelGame({
   const p2Label = isMultiplayer ? p2?.name || "Player 2" : "Overdrive AI";
 
   return (
-    <div className="rounded-2xl border border-[#302442] bg-[#17102B] p-5 sm:p-6 space-y-5">
+    <div className="rounded-2xl border border-[#1E334D] bg-[#101B2B] p-5 sm:p-6 space-y-5">
       {/* Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#302442] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E334D] pb-4">
         <div className="flex items-center gap-2.5">
           {isMultiplayer ? (
             <Badge variant="green" className="gap-1.5">
@@ -208,7 +208,7 @@ export function GridDuelGame({
         <div className="flex items-center gap-2">
           {!isMultiplayer && (
             <Button variant="secondary" size="sm" onClick={onOpenFriends}>
-              <Users className="h-3.5 w-3.5 text-[#C4A7FF]" />
+              <Users className="h-3.5 w-3.5 text-[#70F0C4]" />
               <span>Play With Friends</span>
             </Button>
           )}
@@ -225,16 +225,16 @@ export function GridDuelGame({
       </div>
 
       {/* Turn / Outcome Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#302442] bg-[#0B0718] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E334D] bg-[#080D16] px-4 py-3">
         <div className="flex items-center gap-3">
           <span
             className={`h-3 w-3 rounded-full ${
-              turn === 1 ? "bg-[#A855F7]" : "bg-[#C4A7FF]"
+              turn === 1 ? "bg-[#00D6A0]" : "bg-[#70F0C4]"
             }`}
           />
           {winner ? (
-            <div className="flex items-center gap-2 text-sm font-bold text-[#F5F0FF]">
-              <Trophy className="h-4 w-4 text-[#C4A7FF]" />
+            <div className="flex items-center gap-2 text-sm font-bold text-[#F4F7FA]">
+              <Trophy className="h-4 w-4 text-[#70F0C4]" />
               <span>
                 {winner === "draw"
                   ? "Match Draw — Grid Full!"
@@ -244,10 +244,10 @@ export function GridDuelGame({
               </span>
             </div>
           ) : (
-            <p className="text-sm font-semibold text-[#F5F0FF]">
+            <p className="text-sm font-semibold text-[#F4F7FA]">
               Turn:{" "}
               <span
-                className={turn === 1 ? "text-[#A855F7]" : "text-[#C4A7FF]"}
+                className={turn === 1 ? "text-[#00D6A0]" : "text-[#70F0C4]"}
               >
                 {turn === 1 ? p1Label : p2Label}
               </span>
@@ -256,13 +256,13 @@ export function GridDuelGame({
           )}
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-[#A69BBE]">
+        <div className="flex items-center gap-4 text-xs text-[#A6B3C5]">
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#A855F7]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#00D6A0]" />
             {p1Label}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#C4A7FF]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#70F0C4]" />
             {p2Label}
           </span>
         </div>
@@ -270,7 +270,7 @@ export function GridDuelGame({
 
       {/* 6x5 Tactical Grid */}
       <div className="mx-auto max-w-md">
-        <div className="grid grid-cols-6 gap-2 rounded-xl border border-[#302442] bg-[#0B0718] p-3">
+        <div className="grid grid-cols-6 gap-2 rounded-xl border border-[#1E334D] bg-[#080D16] p-3">
           {board.map((row, rIdx) =>
             row.map((cell, cIdx) => {
               const canPlay =
@@ -286,16 +286,16 @@ export function GridDuelGame({
                   aria-label={`Column ${cIdx + 1}, Row ${rIdx + 1}`}
                   className={`aspect-square rounded-lg border transition-all duration-150 flex items-center justify-center ${
                     canPlay
-                      ? "border-[#302442] hover:border-[#A855F7]/70 cursor-pointer"
-                      : "border-[#302442]/60 cursor-default"
-                  } bg-[#17102B]`}
+                      ? "border-[#1E334D] hover:border-[#00D6A0]/70 cursor-pointer"
+                      : "border-[#1E334D]/60 cursor-default"
+                  } bg-[#101B2B]`}
                 >
                   {cell !== 0 && (
                     <span
                       className={`h-7 w-7 sm:h-9 sm:w-9 rounded-full shadow-inner transition-transform ${
                         cell === 1
-                          ? "bg-[#A855F7] shadow-red-950"
-                          : "bg-[#C4A7FF] shadow-emerald-950"
+                          ? "bg-[#00D6A0] shadow-red-950"
+                          : "bg-[#70F0C4] shadow-emerald-950"
                       }`}
                     />
                   )}
@@ -304,7 +304,7 @@ export function GridDuelGame({
             })
           )}
         </div>
-        <p className="mt-2.5 text-center text-xs text-[#A69BBE]">
+        <p className="mt-2.5 text-center text-xs text-[#A6B3C5]">
           Connect 4 nodes horizontally, vertically, or diagonally to capture the grid.
         </p>
       </div>

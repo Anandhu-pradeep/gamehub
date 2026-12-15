@@ -14,6 +14,7 @@ import {
   Target,
   Trophy,
   Users,
+  X,
 } from "lucide-react";
 import {
   FIND_THE_PERSON_CHARACTERS,
@@ -88,6 +89,11 @@ export function FindThePersonGame({
   const [guessMode, setGuessMode] = useState(false);
   const [guessCandidate, setGuessCandidate] = useState<PersonCharacter | null>(null);
   const [mobilePanelTab, setMobilePanelTab] = useState<"questions" | "history" | null>(null);
+  const [qaPopup, setQaPopup] = useState<{
+    questionText: string;
+    answer: boolean;
+  } | null>(null);
+  const pendingMpQaPopupRef = useRef(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -133,10 +139,30 @@ export function FindThePersonGame({
       (view) => {
         setMpView(view);
         setActionError(null);
+        if (view.phase !== "playing") {
+          pendingMpQaPopupRef.current = false;
+          setQaPopup(null);
+        } else if (pendingMpQaPopupRef.current) {
+          const latestMine = [...view.history]
+            .reverse()
+            .find((h) => h.type === "question" && h.actorId === playerId);
+          if (
+            latestMine &&
+            latestMine.type === "question" &&
+            typeof latestMine.questionText === "string" &&
+            typeof latestMine.answer === "boolean"
+          ) {
+            pendingMpQaPopupRef.current = false;
+            setQaPopup({
+              questionText: latestMine.questionText,
+              answer: latestMine.answer,
+            });
+          }
+        }
       },
       "ftp:request_state"
     );
-  }, [isMp, subscribeServerChannel]);
+  }, [isMp, playerId, subscribeServerChannel]);
 
   // AI Turn Execution Effect (Single-Player Mode)
   useEffect(() => {
@@ -225,6 +251,7 @@ export function FindThePersonGame({
     setAiWinReason("");
     setGuessMode(false);
     setGuessCandidate(null);
+    setQaPopup(null);
     setBoardCharacters(shuffleCharacters(FIND_THE_PERSON_CHARACTERS));
     setAiTurnOwner(cryptoRandomIndex(2) === 0 ? "human" : "ai");
     setAiPhase("playing");
@@ -245,6 +272,7 @@ export function FindThePersonGame({
     setAiWinReason("");
     setGuessMode(false);
     setGuessCandidate(null);
+    setQaPopup(null);
     setBoardCharacters(shuffleCharacters(FIND_THE_PERSON_CHARACTERS));
     setAiPhase("selecting");
   };
@@ -274,6 +302,7 @@ export function FindThePersonGame({
       },
     ]);
     setGuessMode(false);
+    setQaPopup({ questionText: q.text, answer });
     setAiTurnOwner("ai");
   };
 
@@ -317,16 +346,19 @@ export function FindThePersonGame({
     setAiPhase("finished");
     setGuessMode(false);
     setGuessCandidate(null);
+    setQaPopup(null);
     if (correct) {
       setAiWinner("human");
-      setAiWinReason(`You correctly identified ${guessCandidate.name}!`);
+      setAiWinReason(
+        `${localPlayerName} guessed the correct person (${guessCandidate.name})!`
+      );
     } else {
       const actual = aiSecretIdRef.current
         ? getCharacterById(aiSecretIdRef.current)
         : null;
       setAiWinner("ai");
       setAiWinReason(
-        `Wrong final guess (${guessCandidate.name}). AI Bot's secret person was ${actual?.name || "someone else"}!`
+        `${localPlayerName} guessed the wrong person (${guessCandidate.name}). AI Bot's secret person was ${actual?.name || "someone else"}!`
       );
     }
   };
@@ -337,11 +369,56 @@ export function FindThePersonGame({
     setSubmitting(true);
     const res = await sendServerAction("ftp:action", action);
     setSubmitting(false);
-    if (!res?.ok && res?.error) {
-      setActionError(res.error);
+    if (!res?.ok) {
+      pendingMpQaPopupRef.current = false;
+      if (res?.error) {
+        setActionError(res.error);
+      }
     }
     return res;
   };
+
+  const mobileQaPopup = qaPopup ? (
+    <div className="lg:hidden fixed top-3 inset-x-3 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+      <div
+        className={`mx-auto max-w-md rounded-2xl border p-3.5 shadow-2xl backdrop-blur-xl ${
+          qaPopup.answer
+            ? "border-[#00D6A0]/60 bg-[#0D1523]/95 shadow-[#00D6A0]/15"
+            : "border-[#FB7185]/60 bg-[#0D1523]/95 shadow-[#FB7185]/15"
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="min-w-0 space-y-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#A6B3C5]">
+              Answer Received
+            </p>
+            <p className="text-sm font-semibold text-[#F4F7FA] leading-snug">
+              {qaPopup.questionText}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wide ${
+                qaPopup.answer
+                  ? "bg-[#00D6A0] text-[#080D16]"
+                  : "bg-[#FB7185] text-[#080D16]"
+              }`}
+            >
+              {qaPopup.answer ? "YES" : "NO"}
+            </span>
+            <button
+              type="button"
+              aria-label="Close answer popup"
+              onClick={() => setQaPopup(null)}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-[#121E2E] text-[#A6B3C5] hover:text-white cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   // Never fall back to Single Player when launched in multiplayer mode
   if (mode === "multiplayer" && !room) {
@@ -352,9 +429,9 @@ export function FindThePersonGame({
   if (isMp && room) {
     if (!mpView) {
       return (
-        <div className="mx-auto w-full max-w-md rounded-2xl border border-[#302442] bg-[#17102B] p-8 text-center space-y-3 shadow-2xl">
-          <Loader2 className="h-7 w-7 animate-spin text-[#A855F7] mx-auto" />
-          <p className="text-sm font-semibold text-[#F5F0FF]">
+        <div className="mx-auto w-full max-w-md rounded-2xl border border-[#1E334D] bg-[#101B2B] p-8 text-center space-y-3 shadow-2xl">
+          <Loader2 className="h-7 w-7 animate-spin text-[#00D6A0] mx-auto" />
+          <p className="text-sm font-semibold text-[#F4F7FA]">
             Syncing Find the Person match state...
           </p>
         </div>
@@ -363,17 +440,17 @@ export function FindThePersonGame({
 
     if (mpView.phase === "waiting_players") {
       return (
-        <div className="mx-auto w-full max-w-lg rounded-2xl border border-[#302442] bg-[#17102B] p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+        <div className="mx-auto w-full max-w-lg rounded-2xl border border-[#1E334D] bg-[#101B2B] p-6 sm:p-8 text-center space-y-5 shadow-2xl">
           <Badge variant="green">
             Room {room.roomCode} · {room.players.length} / 2 Players
           </Badge>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-black text-[#F5F0FF]">
+            <h2 className="text-xl font-black text-[#F4F7FA]">
               Waiting for Opponent
             </h2>
-            <p className="text-xs sm:text-sm text-[#A69BBE]">
+            <p className="text-xs sm:text-sm text-[#A6B3C5]">
               Find the Person is a 2-player head-to-head match. Share code{" "}
-              <span className="font-mono font-bold text-[#F5F0FF]">
+              <span className="font-mono font-bold text-[#F4F7FA]">
                 {room.roomCode}
               </span>{" "}
               with your friend to begin!
@@ -383,9 +460,9 @@ export function FindThePersonGame({
             {room.players.map((p) => (
               <span
                 key={p.id}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#302442] bg-[#110D20] px-3 py-1.5 text-xs font-semibold text-[#F5F0FF]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E334D] bg-[#0D1523] px-3 py-1.5 text-xs font-semibold text-[#F4F7FA]"
               >
-                <span className="h-2 w-2 rounded-full bg-[#35C98A]" />
+                <span className="h-2 w-2 rounded-full bg-[#00D6A0]" />
                 {p.name}
               </span>
             ))}
@@ -412,10 +489,10 @@ export function FindThePersonGame({
       return (
         <div className="flex-1 min-h-0 flex flex-col gap-2">
           {/* Compact Selection Header */}
-          <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <Badge variant="violet">Room {room.roomCode}</Badge>
-              <h2 className="text-sm sm:text-base font-black text-[#F5F0FF] truncate">
+              <h2 className="text-sm sm:text-base font-black text-[#F4F7FA] truncate">
                 {mpView.isSpectator
                   ? "Players picking secret characters..."
                   : iAlreadySelected
@@ -433,8 +510,8 @@ export function FindThePersonGame({
                     key={p.id}
                     className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold ${
                       p.selected
-                        ? "border-[#35C98A]/50 bg-[#35C98A]/15 text-[#35C98A]"
-                        : "border-[#302442] bg-[#110D20] text-[#A69BBE]"
+                        ? "border-[#00D6A0]/50 bg-[#00D6A0]/15 text-[#00D6A0]"
+                        : "border-[#1E334D] bg-[#0D1523] text-[#A6B3C5]"
                     }`}
                   >
                     {p.selected ? (
@@ -458,7 +535,7 @@ export function FindThePersonGame({
                       characterId: pendingSelectId,
                     });
                   }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-3.5 text-xs font-bold text-white disabled:opacity-40 cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-3.5 text-xs font-bold text-[#080D16] disabled:opacity-40 cursor-pointer"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Lock Secret</span>
@@ -468,7 +545,7 @@ export function FindThePersonGame({
           </div>
 
           {actionError && (
-            <div className="shrink-0 rounded-lg border border-[#F16B80]/40 bg-[#F16B80]/10 px-3 py-1.5 text-xs text-[#F16B80]">
+            <div className="shrink-0 rounded-lg border border-[#FB7185]/40 bg-[#FB7185]/10 px-3 py-1.5 text-xs text-[#FB7185]">
               {actionError}
             </div>
           )}
@@ -512,20 +589,24 @@ export function FindThePersonGame({
         : null;
     const winnerName =
       mpView.players.find((p) => p.id === mpView.winnerId)?.name || "Winner";
+    const finalGuessEntry = [...mpView.history]
+      .reverse()
+      .find((h) => h.type === "guess");
 
     return (
       <div className="flex-1 min-h-0 flex flex-col gap-2">
+        {mpView.phase === "playing" ? mobileQaPopup : null}
         {/* Compact Match Top Status Bar */}
-        <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="violet">Room {room.roomCode}</Badge>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                 mpView.phase === "finished"
-                  ? "bg-[#35C98A]/20 text-[#35C98A]"
+                  ? "bg-[#00D6A0]/20 text-[#00D6A0]"
                   : isMyTurn
-                    ? "bg-[#35C98A]/20 text-[#35C98A] ring-1 ring-[#35C98A]/40"
-                    : "bg-[#110D20] text-[#C4A7FF] border border-[#302442]"
+                    ? "bg-[#00D6A0]/20 text-[#00D6A0] ring-1 ring-[#00D6A0]/40"
+                    : "bg-[#0D1523] text-[#70F0C4] border border-[#1E334D]"
               }`}
             >
               {mpView.phase === "finished"
@@ -543,23 +624,23 @@ export function FindThePersonGame({
                 className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${
                   mpView.currentTurnPlayerId === p.id &&
                   mpView.phase === "playing"
-                    ? "border-[#A855F7] bg-[#21183A]"
-                    : "border-[#302442] bg-[#110D20]"
+                    ? "border-[#00D6A0] bg-[#121E2E]"
+                    : "border-[#1E334D] bg-[#0D1523]"
                 }`}
               >
-                <Users className="h-3 w-3 text-[#C4A7FF]" />
-                <span className="font-bold text-[#F5F0FF]">
+                <Users className="h-3 w-3 text-[#70F0C4]" />
+                <span className="font-bold text-[#F4F7FA]">
                   {p.name}
                   {p.id === playerId ? " (You)" : ""}
                 </span>
-                <span className="text-[#A69BBE]">· {p.remainingCount}</span>
+                <span className="text-[#A6B3C5]">· {p.remainingCount}</span>
               </div>
             ))}
           </div>
         </div>
 
         {actionError && (
-          <div className="shrink-0 rounded-lg border border-[#F16B80]/40 bg-[#F16B80]/10 px-3 py-1.5 text-xs text-[#F16B80]">
+          <div className="shrink-0 rounded-lg border border-[#FB7185]/40 bg-[#FB7185]/10 px-3 py-1.5 text-xs text-[#FB7185]">
             {actionError}
           </div>
         )}
@@ -610,7 +691,7 @@ export function FindThePersonGame({
           <button
             type="button"
             onClick={() => setMobilePanelTab("questions")}
-            className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-3 text-xs font-bold text-white cursor-pointer"
+            className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-3 text-xs font-bold text-[#080D16] cursor-pointer"
           >
             <HelpCircle className="h-3.5 w-3.5" />
             <span>{isMyTurn ? "Ask Question" : "View Questions"}</span>
@@ -618,7 +699,7 @@ export function FindThePersonGame({
           <button
             type="button"
             onClick={() => setMobilePanelTab("history")}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#302442] bg-[#17102B] px-3.5 text-xs font-semibold text-[#F5F0FF] cursor-pointer"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3.5 text-xs font-semibold text-[#F4F7FA] cursor-pointer"
           >
             <History className="h-3.5 w-3.5" />
             <span>History ({mpView.history.length})</span>
@@ -631,7 +712,7 @@ export function FindThePersonGame({
             if (!open) setMobilePanelTab(null);
           }}
         >
-          <DialogContent className="max-w-md border-[#302442] bg-[#110D20] p-3 h-[75vh] flex flex-col">
+          <DialogContent className="max-w-md border-[#1E334D] bg-[#0D1523] p-3 h-[75vh] flex flex-col">
             <DialogHeader className="sr-only">
               <DialogTitle>Questions and History</DialogTitle>
               <DialogDescription>Ask predefined questions or view history</DialogDescription>
@@ -646,6 +727,7 @@ export function FindThePersonGame({
                 history={mpView.history}
                 submitting={submitting}
                 onAskQuestion={(qId) => {
+                  pendingMpQaPopupRef.current = true;
                   setGuessMode(false);
                   setMobilePanelTab(null);
                   dispatchMpAction({ type: "ask_question", questionId: qId });
@@ -662,22 +744,22 @@ export function FindThePersonGame({
             if (!open) setGuessCandidate(null);
           }}
         >
-          <DialogContent className="max-w-sm border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-4">
+          <DialogContent className="max-w-sm border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-4">
             <DialogHeader className="space-y-1.5 text-center sm:text-center">
               <DialogTitle className="text-xl font-black text-center">
                 Confirm Final Guess
               </DialogTitle>
-              <DialogDescription className="text-xs text-center text-[#A69BBE]">
+              <DialogDescription className="text-xs text-center text-[#A6B3C5]">
                 If you guess right, you win immediately. If wrong, {opponentSummary?.name || "your opponent"} wins!
               </DialogDescription>
             </DialogHeader>
 
             {guessCandidate && (
-              <div className="mx-auto w-32 overflow-hidden rounded-xl border border-[#A855F7]/60 bg-[#110D20]">
+              <div className="mx-auto w-32 overflow-hidden rounded-xl border border-[#00D6A0]/60 bg-[#0D1523]">
                 <div className="aspect-square p-2">
                   <CharacterAvatar character={guessCandidate} />
                 </div>
-                <div className="border-t border-[#302442] py-1.5 text-sm font-bold">
+                <div className="border-t border-[#1E334D] py-1.5 text-sm font-bold">
                   {guessCandidate.name}
                 </div>
               </div>
@@ -687,7 +769,7 @@ export function FindThePersonGame({
               <button
                 type="button"
                 onClick={() => setGuessCandidate(null)}
-                className="flex-1 h-10 rounded-lg border border-[#302442] bg-[#110D20] text-xs font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+                className="flex-1 h-10 rounded-lg border border-[#1E334D] bg-[#0D1523] text-xs font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
               >
                 Cancel
               </button>
@@ -714,12 +796,12 @@ export function FindThePersonGame({
 
         {/* Multiplayer Win/Loss Screen */}
         <Dialog open={mpView.phase === "finished"}>
-          <DialogContent className="max-w-md border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-5">
+          <DialogContent className="max-w-md border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-5">
             <div
               className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border ${
                 mpView.winnerId === playerId
-                  ? "border-[#35C98A]/50 bg-[#35C98A]/15 text-[#35C98A]"
-                  : "border-[#A855F7]/40 bg-[#A855F7]/15 text-[#C4A7FF]"
+                  ? "border-[#00D6A0]/50 bg-[#00D6A0]/15 text-[#00D6A0]"
+                  : "border-[#00D6A0]/40 bg-[#00D6A0]/15 text-[#70F0C4]"
               }`}
             >
               {mpView.winnerId === playerId ? (
@@ -737,12 +819,24 @@ export function FindThePersonGame({
                     ? "Victory! You Found the Person"
                     : `${winnerName} Won This Round`}
               </DialogTitle>
-              <DialogDescription className="text-xs text-center text-[#A69BBE]">
-                {mpView.winReason === "correct_guess"
-                  ? "Correct character identification."
-                  : mpView.winReason === "wrong_guess"
-                    ? "A final guess missed — match awarded to opponent."
-                    : "Opponent left the match."}
+              <DialogDescription className="text-xs text-center text-[#A6B3C5]">
+                {mpView.winReason === "correct_guess" && finalGuessEntry
+                  ? `${finalGuessEntry.actorName} guessed the correct person${
+                      finalGuessEntry.targetCharacterName
+                        ? ` (${finalGuessEntry.targetCharacterName})`
+                        : ""
+                    }!`
+                  : mpView.winReason === "wrong_guess" && finalGuessEntry
+                    ? `${finalGuessEntry.actorName} guessed the wrong person${
+                        finalGuessEntry.targetCharacterName
+                          ? ` (${finalGuessEntry.targetCharacterName})`
+                          : ""
+                      } — ${winnerName} wins!`
+                    : mpView.winReason === "correct_guess"
+                      ? "Correct character identification."
+                      : mpView.winReason === "wrong_guess"
+                        ? "A final guess missed — match awarded to opponent."
+                        : "Opponent left the match."}
               </DialogDescription>
             </DialogHeader>
 
@@ -753,9 +847,9 @@ export function FindThePersonGame({
               ].map(({ player, char }, i) => (
                 <div
                   key={player?.id || i}
-                  className="rounded-xl border border-[#302442] bg-[#110D20] p-3 space-y-2"
+                  className="rounded-xl border border-[#1E334D] bg-[#0D1523] p-3 space-y-2"
                 >
-                  <p className="truncate text-[11px] font-semibold text-[#A69BBE]">
+                  <p className="truncate text-[11px] font-semibold text-[#A6B3C5]">
                     {player?.name}
                     {player?.id === playerId ? " (You)" : ""}
                   </p>
@@ -764,12 +858,12 @@ export function FindThePersonGame({
                       <div className="mx-auto h-20 w-20">
                         <CharacterAvatar character={char} />
                       </div>
-                      <p className="text-sm font-black text-[#F5F0FF]">
+                      <p className="text-sm font-black text-[#F4F7FA]">
                         {char.name}
                       </p>
                     </>
                   ) : (
-                    <p className="text-xs text-[#716783] py-6">Hidden</p>
+                    <p className="text-xs text-[#718096] py-6">Hidden</p>
                   )}
                 </div>
               ))}
@@ -780,7 +874,7 @@ export function FindThePersonGame({
                 <button
                   type="button"
                   onClick={() => dispatchMpAction({ type: "new_match" })}
-                  className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#A855F7] px-4 text-sm font-semibold text-white hover:bg-[#8B5CF6] cursor-pointer"
+                  className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#00D6A0] px-4 text-sm font-semibold text-[#080D16] hover:bg-[#00C8D7] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Play Again</span>
@@ -789,7 +883,7 @@ export function FindThePersonGame({
               <button
                 type="button"
                 onClick={onExitGame}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#302442] bg-[#110D20] px-4 text-sm font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#1E334D] bg-[#0D1523] px-4 text-sm font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Exit</span>
@@ -810,22 +904,22 @@ export function FindThePersonGame({
     return (
       <div className="flex-1 min-h-0 flex flex-col gap-2">
         {/* Compact Setup Header */}
-        <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <Badge variant="violet">vs AI Bot</Badge>
-            <h2 className="text-sm sm:text-base font-black text-[#F5F0FF] truncate">
+            <h2 className="text-sm sm:text-base font-black text-[#F4F7FA] truncate">
               {selectedChar
                 ? `Selected: ${selectedChar.name}`
                 : "Pick Your Secret Character"}
             </h2>
-            <span className="hidden md:inline text-xs text-[#716783]">
+            <span className="hidden md:inline text-xs text-[#718096]">
               · Idea by Daril Tom
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Compact AI Difficulty Picker */}
-            <div className="flex items-center gap-1 rounded-lg border border-[#302442] bg-[#110D20] p-0.5">
+            <div className="flex items-center gap-1 rounded-lg border border-[#1E334D] bg-[#0D1523] p-0.5">
               {(["easy", "medium", "hard"] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -833,8 +927,8 @@ export function FindThePersonGame({
                   onClick={() => setDifficulty(lvl)}
                   className={`rounded-md px-2 py-1 text-[11px] font-bold capitalize transition-colors cursor-pointer ${
                     difficulty === lvl
-                      ? "bg-[#A855F7] text-white"
-                      : "text-[#A69BBE] hover:text-white"
+                      ? "bg-[#00D6A0] text-[#080D16]"
+                      : "text-[#A6B3C5] hover:text-white"
                   }`}
                 >
                   {lvl}
@@ -846,7 +940,7 @@ export function FindThePersonGame({
               type="button"
               disabled={!pendingSelectId}
               onClick={handleStartAiMatch}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-3.5 text-xs font-bold text-white shadow-md shadow-[#A855F7]/20 disabled:opacity-40 cursor-pointer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-3.5 text-xs font-bold text-[#080D16] shadow-md shadow-[#00D6A0]/20 disabled:opacity-40 cursor-pointer"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>Start Match</span>
@@ -882,8 +976,9 @@ export function FindThePersonGame({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2">
+      {aiPhase === "playing" ? mobileQaPopup : null}
       {/* Compact Status & Turn Bar */}
-      <div className="shrink-0 rounded-xl border border-[#302442] bg-[#17102B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="violet" className="gap-1">
             <Bot className="h-3 w-3" />
@@ -892,10 +987,10 @@ export function FindThePersonGame({
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
               aiPhase === "finished"
-                ? "bg-[#35C98A]/20 text-[#35C98A]"
+                ? "bg-[#00D6A0]/20 text-[#00D6A0]"
                 : aiTurnOwner === "human"
-                  ? "bg-[#35C98A]/20 text-[#35C98A] ring-1 ring-[#35C98A]/40"
-                  : "border border-[#302442] bg-[#110D20] text-[#C4A7FF]"
+                  ? "bg-[#00D6A0]/20 text-[#00D6A0] ring-1 ring-[#00D6A0]/40"
+                  : "border border-[#1E334D] bg-[#0D1523] text-[#70F0C4]"
             }`}
           >
             {aiPhase === "finished"
@@ -909,15 +1004,15 @@ export function FindThePersonGame({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <div className="rounded-lg border border-[#302442] bg-[#110D20] px-2.5 py-1 font-semibold">
-            <span className="text-[#F5F0FF]">{localPlayerName}: </span>
-            <span className="text-[#35C98A]">
+          <div className="rounded-lg border border-[#1E334D] bg-[#0D1523] px-2.5 py-1 font-semibold">
+            <span className="text-[#F4F7FA]">{localPlayerName}: </span>
+            <span className="text-[#00D6A0]">
               {FIND_THE_PERSON_CHARACTERS.length - localEliminatedIds.length} left
             </span>
           </div>
-          <div className="rounded-lg border border-[#302442] bg-[#110D20] px-2.5 py-1 font-semibold">
-            <span className="text-[#F5F0FF]">AI Bot: </span>
-            <span className="text-[#C4A7FF]">{aiCandidateIds.length} left</span>
+          <div className="rounded-lg border border-[#1E334D] bg-[#0D1523] px-2.5 py-1 font-semibold">
+            <span className="text-[#F4F7FA]">AI Bot: </span>
+            <span className="text-[#70F0C4]">{aiCandidateIds.length} left</span>
           </div>
         </div>
       </div>
@@ -960,7 +1055,7 @@ export function FindThePersonGame({
         <button
           type="button"
           onClick={() => setMobilePanelTab("questions")}
-          className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#8B5CF6] px-3 text-xs font-bold text-white cursor-pointer"
+          className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D6A0] via-[#00C8D7] to-[#246BFD] px-3 text-xs font-bold text-[#080D16] cursor-pointer"
         >
           <HelpCircle className="h-3.5 w-3.5" />
           <span>
@@ -970,7 +1065,7 @@ export function FindThePersonGame({
         <button
           type="button"
           onClick={() => setMobilePanelTab("history")}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#302442] bg-[#17102B] px-3.5 text-xs font-semibold text-[#F5F0FF] cursor-pointer"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#1E334D] bg-[#101B2B] px-3.5 text-xs font-semibold text-[#F4F7FA] cursor-pointer"
         >
           <History className="h-3.5 w-3.5" />
           <span>History ({localHistory.length})</span>
@@ -983,7 +1078,7 @@ export function FindThePersonGame({
           if (!open) setMobilePanelTab(null);
         }}
       >
-        <DialogContent className="max-w-md border-[#302442] bg-[#110D20] p-3 h-[75vh] flex flex-col">
+        <DialogContent className="max-w-md border-[#1E334D] bg-[#0D1523] p-3 h-[75vh] flex flex-col">
           <DialogHeader className="sr-only">
             <DialogTitle>Questions and History</DialogTitle>
             <DialogDescription>Ask predefined questions or view history</DialogDescription>
@@ -1012,22 +1107,22 @@ export function FindThePersonGame({
           if (!open) setGuessCandidate(null);
         }}
       >
-        <DialogContent className="max-w-sm border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-4">
+        <DialogContent className="max-w-sm border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-4">
           <DialogHeader className="space-y-1.5 text-center sm:text-center">
             <DialogTitle className="text-xl font-black text-center">
               Confirm Final Guess
             </DialogTitle>
-            <DialogDescription className="text-xs text-center text-[#A69BBE]">
+            <DialogDescription className="text-xs text-center text-[#A6B3C5]">
               Guessing right wins immediately. If wrong, the AI Bot wins the match!
             </DialogDescription>
           </DialogHeader>
 
           {guessCandidate && (
-            <div className="mx-auto w-32 overflow-hidden rounded-xl border border-[#A855F7]/60 bg-[#110D20]">
+            <div className="mx-auto w-32 overflow-hidden rounded-xl border border-[#00D6A0]/60 bg-[#0D1523]">
               <div className="aspect-square p-2">
                 <CharacterAvatar character={guessCandidate} />
               </div>
-              <div className="border-t border-[#302442] py-1.5 text-sm font-bold">
+              <div className="border-t border-[#1E334D] py-1.5 text-sm font-bold">
                 {guessCandidate.name}
               </div>
             </div>
@@ -1037,7 +1132,7 @@ export function FindThePersonGame({
             <button
               type="button"
               onClick={() => setGuessCandidate(null)}
-              className="flex-1 h-10 rounded-lg border border-[#302442] bg-[#110D20] text-xs font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+              className="flex-1 h-10 rounded-lg border border-[#1E334D] bg-[#0D1523] text-xs font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
             >
               Cancel
             </button>
@@ -1055,11 +1150,11 @@ export function FindThePersonGame({
 
       {/* Win / Loss Dialog (Single Player) */}
       <Dialog open={aiPhase === "finished"}>
-        <DialogContent className="max-w-md border-[#302442] bg-[#17102B] text-[#F5F0FF] p-6 text-center space-y-5">
+        <DialogContent className="max-w-md border-[#1E334D] bg-[#101B2B] text-[#F4F7FA] p-6 text-center space-y-5">
           <div
             className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border ${
               aiWinner === "human"
-                ? "border-[#35C98A]/50 bg-[#35C98A]/15 text-[#35C98A]"
+                ? "border-[#00D6A0]/50 bg-[#00D6A0]/15 text-[#00D6A0]"
                 : "border-rose-500/40 bg-rose-500/15 text-rose-400"
             }`}
           >
@@ -1076,7 +1171,7 @@ export function FindThePersonGame({
                 ? "Victory! You Found the Person"
                 : "AI Bot Won This Match"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-center text-[#A69BBE]">
+            <DialogDescription className="text-xs text-center text-[#A6B3C5]">
               {aiWinReason}
             </DialogDescription>
           </DialogHeader>
@@ -1088,9 +1183,9 @@ export function FindThePersonGame({
             ].map((item, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-[#302442] bg-[#110D20] p-3 space-y-2"
+                className="rounded-xl border border-[#1E334D] bg-[#0D1523] p-3 space-y-2"
               >
-                <p className="truncate text-[11px] font-semibold text-[#A69BBE]">
+                <p className="truncate text-[11px] font-semibold text-[#A6B3C5]">
                   {item.label}
                 </p>
                 {item.char && (
@@ -1098,7 +1193,7 @@ export function FindThePersonGame({
                     <div className="mx-auto h-20 w-20">
                       <CharacterAvatar character={item.char} />
                     </div>
-                    <p className="text-sm font-black text-[#F5F0FF]">
+                    <p className="text-sm font-black text-[#F4F7FA]">
                       {item.char.name}
                     </p>
                   </>
@@ -1111,7 +1206,7 @@ export function FindThePersonGame({
             <button
               type="button"
               onClick={handleResetLocalMatch}
-              className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#A855F7] px-4 text-sm font-semibold text-white hover:bg-[#8B5CF6] cursor-pointer"
+              className="w-full sm:flex-1 shrink-0 inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#00D6A0] px-4 text-sm font-semibold text-[#080D16] hover:bg-[#00C8D7] cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Play Again</span>
@@ -1119,7 +1214,7 @@ export function FindThePersonGame({
             <button
               type="button"
               onClick={onExitGame}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#302442] bg-[#110D20] px-4 text-sm font-semibold text-[#F5F0FF] hover:bg-[#21183A] cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#1E334D] bg-[#0D1523] px-4 text-sm font-semibold text-[#F4F7FA] hover:bg-[#121E2E] cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span>Exit</span>
