@@ -34,6 +34,9 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
     room,
     playerId,
     error: socketError,
+    pendingJoin,
+    joinRequestNotice,
+    cancelPendingJoin,
     createRoom,
     joinRoom,
     leaveRoom,
@@ -105,7 +108,7 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
     }
   };
 
-  const errText = localError || socketError;
+  const errText = localError || joinRequestNotice || socketError;
 
   return (
     <PageShell games={initialGames}>
@@ -137,6 +140,31 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
         )}
 
         {!room ? (
+          pendingJoin ? (
+            <div className="mx-auto max-w-md rounded-[22px] border border-[#00C8D7]/40 bg-[#101B2B]/90 p-6 sm:p-8 text-center space-y-5 backdrop-blur-xl shadow-2xl shadow-black/45">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#00C8D7]/45 bg-[#00C8D7]/15 text-[#00C8D7]">
+                <Loader2 className="h-6 w-6 animate-spin" />
+              </div>
+              <div className="space-y-1.5">
+                <Badge variant="violet">Room {pendingJoin.roomCode}</Badge>
+                <h2 className="font-heading text-lg sm:text-xl font-bold text-[#F4F7FA]">
+                  Join Request Sent to Host
+                </h2>
+                <p className="text-xs sm:text-sm text-[#A6B3C5] leading-relaxed">
+                  Waiting for the host to let <strong className="text-[#F4F7FA]">{pendingJoin.playerName}</strong> enter at the end of the current round.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="destructive"
+                className="w-full gap-2"
+                onClick={cancelPendingJoin}
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Cancel Request</span>
+              </Button>
+            </div>
+          ) : (
           <div className="space-y-5">
             {/* Mobile Tab Switcher (Matches Clean Mobile Reference) */}
             <div className="grid grid-cols-2 gap-2.5 md:hidden">
@@ -332,6 +360,7 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
               </div>
             </div>
           </div>
+          )
         ) : (
           /* Active Multiplayer Room Lobby */
           <div className="rounded-[22px] border border-white/10 bg-[#101B2B]/90 p-5 sm:p-8 space-y-6 backdrop-blur-xl shadow-2xl shadow-black/45">
@@ -454,12 +483,21 @@ export function FriendsClient({ initialGames }: { initialGames: Game[] }) {
                 </Button>
               </div>
 
-              <Button size="lg" asChild className="gap-2">
-                <Link href="/">
-                  <span>Choose Game on Home</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
+              {room.status === "playing" && room.selectedGameSlug ? (
+                <Button size="lg" asChild className="gap-2">
+                  <Link href={`/games/${room.selectedGameSlug}/play?mode=multiplayer`}>
+                    <span>Rejoin Active Game</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              ) : (
+                <Button size="lg" asChild className="gap-2">
+                  <Link href="/">
+                    <span>Choose Game on Home</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
         )}

@@ -243,6 +243,13 @@ export function TicTacGame({
   const { winner, line: winningLine } = useMemo(() => evaluateBoard(board), [board]);
 
   useEffect(() => {
+    if (!isMp || !isHost) return;
+    if (winner !== null) {
+      emitGameEvent("tictac:round_break", {});
+    }
+  }, [isMp, isHost, winner, emitGameEvent]);
+
+  useEffect(() => {
     if (!isMp) return;
     return subscribeGameEvents(({ event, payload }) => {
       if (event === "tictac:move" && payload && typeof payload === "object") {

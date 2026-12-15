@@ -5,6 +5,7 @@ import { Game } from "@/data/games";
  * Any internal game not listed here gracefully renders the Coming Soon placeholder page.
  */
 export const PLAYABLE_INTERNAL_SLUGS = new Set<string>([
+  "imposter-drawing",
   "bingo",
   "police-and-robber",
   "donkey-master",
@@ -61,6 +62,8 @@ export function getPlayerCountLabel(
   game: Pick<Game, "slug" | "multiplayerSupport">
 ): string {
   switch (game.slug) {
+    case "imposter-drawing":
+      return "3-8 players";
     case "bingo":
       return "2-8 players";
     case "police-and-robber":

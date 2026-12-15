@@ -47,6 +47,9 @@ export function PlayModeDialog({
     playerId,
     isHost,
     error: socketError,
+    pendingJoin,
+    joinRequestNotice,
+    cancelPendingJoin,
     createRoom,
     joinRoom,
     leaveRoom,
@@ -58,10 +61,12 @@ export function PlayModeDialog({
   const multiplayerOnly =
     game.slug === "donkey-master" ||
     game.slug === "police-and-robber" ||
-    game.slug === "bingo";
+    game.slug === "bingo" ||
+    game.slug === "imposter-drawing";
   const minPlayersNeeded =
     game.slug === "donkey-master" ||
     game.slug === "imposter" ||
+    game.slug === "imposter-drawing" ||
     game.slug === "police-and-robber"
       ? 3
       : game.slug === "tic-tac" ||
@@ -191,7 +196,7 @@ export function PlayModeDialog({
     startGame(game.slug);
   };
 
-  const errorBanner = mpError || socketError;
+  const errorBanner = mpError || joinRequestNotice || socketError;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -211,7 +216,7 @@ export function PlayModeDialog({
                   : room
                     ? `Room ${room.roomCode} — ${room.players.length} / ${room.maxPlayers} players joined.`
                     : multiplayerOnly
-                      ? `${game.title} is multiplayer-only (${game.slug === "police-and-robber" ? "3–8" : game.slug === "bingo" ? "2–8" : "3–7"} players). Create or join a room.`
+                      ? `${game.title} is multiplayer-only (${game.slug === "police-and-robber" || game.slug === "imposter-drawing" ? "3–8" : game.slug === "bingo" ? "2–8" : "3–7"} players). Create or join a room.`
                       : "Create a new room or join with a 6-digit code."}
             </DialogDescription>
           </DialogHeader>
@@ -365,7 +370,28 @@ export function PlayModeDialog({
                 </div>
               )}
 
-              {!room ? (
+              {!room && pendingJoin ? (
+                <div className="rounded-[16px] border border-[#00C8D7]/40 bg-[#101B2B] p-5 text-center space-y-4">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#00C8D7] mx-auto" />
+                  <div className="space-y-1">
+                    <Badge variant="violet">Room {pendingJoin.roomCode}</Badge>
+                    <p className="font-heading text-base font-bold text-[#F4F7FA]">
+                      Waiting for Host Approval
+                    </p>
+                    <p className="text-xs text-[#A6B3C5]">
+                      Join request sent for {pendingJoin.playerName}. Host can let you enter at the end of the current round.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="w-full"
+                    onClick={cancelPendingJoin}
+                  >
+                    Cancel Request
+                  </Button>
+                </div>
+              ) : !room ? (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-2 rounded-[12px] border border-white/10 bg-[#101B2B] p-1">
                     <button

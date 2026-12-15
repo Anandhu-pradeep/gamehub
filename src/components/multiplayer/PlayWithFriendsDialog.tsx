@@ -46,6 +46,9 @@ export function PlayWithFriendsDialog({
     playerId,
     isHost,
     error: socketError,
+    pendingJoin,
+    joinRequestNotice,
+    cancelPendingJoin,
     createRoom,
     joinRoom,
     leaveRoom,
@@ -132,7 +135,7 @@ export function PlayWithFriendsDialog({
     (g) => g.slug === (room?.selectedGameSlug || effectiveSelectedSlug)
   );
 
-  const errorMessage = localError || socketError;
+  const errorMessage = localError || joinRequestNotice || socketError;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -164,7 +167,23 @@ export function PlayWithFriendsDialog({
             </div>
           )}
 
-          {!room ? (
+          {!room && pendingJoin ? (
+            <div className="rounded-xl border border-[#00C8D7]/40 bg-[#101B2B] p-6 text-center space-y-4">
+              <Loader2 className="h-7 w-7 animate-spin text-[#00C8D7] mx-auto" />
+              <div className="space-y-1">
+                <Badge variant="violet">Room {pendingJoin.roomCode}</Badge>
+                <p className="text-base font-bold text-[#F4F7FA]">
+                  Waiting for Host Approval
+                </p>
+                <p className="text-xs text-[#A6B3C5]">
+                  Request sent for {pendingJoin.playerName}. Host can let you enter at the end of the current round.
+                </p>
+              </div>
+              <Button variant="destructive" className="w-full" onClick={cancelPendingJoin}>
+                Cancel Request
+              </Button>
+            </div>
+          ) : !room ? (
             <>
               <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#101B2B] p-1 border border-[#1E334D]">
                 <button

@@ -8,7 +8,7 @@ declare global {
   var __gamehubDbFailedUntil: number | undefined;
 }
 
-function getPool(): Pool {
+export function getPool(): Pool {
   if (!global.__gamehubPool) {
     const connectionString =
       process.env.DATABASE_URL ||

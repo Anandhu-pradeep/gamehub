@@ -36,6 +36,7 @@ export interface ParRoomState {
   roundHistory: ParRoundSummary[];
   latestRoundResult: ParRoundSummary | null;
   departedIds: string[];
+  connectedPlayerIds?: string[];
   autoAdvanceAt: number | null;
 }
 
@@ -126,6 +127,7 @@ function dealNextRound(state: ParRoomState, activeIds: string[]): void {
   state.guessLocked = false;
   state.latestRoundResult = null;
   state.autoAdvanceAt = null;
+  state.departedIds = state.departedIds.filter((id) => !activeIds.includes(id));
 
   const assignment = assignRolesForPlayers(activeIds, previousPoliceId);
   state.rolesByPlayer = assignment;
@@ -172,6 +174,7 @@ export function createParRoomState(
       roundHistory: [],
       latestRoundResult: null,
       departedIds: [],
+      connectedPlayerIds: [...participantIds],
       autoAdvanceAt: null,
     };
   }
@@ -190,6 +193,7 @@ export function createParRoomState(
     roundHistory: [],
     latestRoundResult: null,
     departedIds: [],
+    connectedPlayerIds: [...participantIds],
     autoAdvanceAt: null,
   };
 
@@ -203,6 +207,7 @@ export function syncParParticipants(
 ): void {
   const host = roomPlayers.find((p) => p.isHost);
   if (host) state.hostId = host.id;
+  state.connectedPlayerIds = roomPlayers.map((p) => p.id);
 
   for (const p of roomPlayers) {
     if (state.participantIds.includes(p.id)) {
@@ -219,6 +224,37 @@ export function syncParParticipants(
   if (state.phase === "game_over") return;
 
   const presentSet = new Set(roomPlayers.map((p) => p.id));
+
+  // Admit newly joined or returning players cleanly at round boundaries
+  if (state.phase === "round_result") {
+    for (const p of roomPlayers) {
+      if (!state.participantIds.includes(p.id) && state.participantIds.length < MAX_PAR_PLAYERS) {
+        state.participantIds.push(p.id);
+        state.participantNames[p.id] = p.name;
+        state.cumulativeScores[p.id] = state.cumulativeScores[p.id] ?? 0;
+      }
+      state.departedIds = state.departedIds.filter((id) => !presentSet.has(id));
+    }
+    for (const id of state.participantIds) {
+      if (!presentSet.has(id) && !state.departedIds.includes(id)) {
+        state.departedIds.push(id);
+      }
+    }
+    return;
+  }
+
+  // While a round is actively in progress, keep returning/newly-admitted players queued until next round
+  for (const p of roomPlayers) {
+    if (!state.participantIds.includes(p.id) && state.participantIds.length < MAX_PAR_PLAYERS) {
+      state.participantIds.push(p.id);
+      state.participantNames[p.id] = p.name;
+      state.cumulativeScores[p.id] = state.cumulativeScores[p.id] ?? 0;
+      if (!state.departedIds.includes(p.id)) {
+        state.departedIds.push(p.id);
+      }
+    }
+  }
+
   for (const id of state.participantIds) {
     if (!presentSet.has(id) && !state.departedIds.includes(id)) {
       state.departedIds.push(id);
@@ -325,6 +361,11 @@ export function handleParAction(
       state.latestRoundResult = summary;
       state.roundHistory.push(summary);
       state.phase = "round_result";
+      // Any player who already rejoined mid-round becomes ready for the upcoming round
+      if (state.connectedPlayerIds && state.connectedPlayerIds.length > 0) {
+        const connectedSet = new Set(state.connectedPlayerIds);
+        state.departedIds = state.departedIds.filter((id) => !connectedSet.has(id));
+      }
       state.autoAdvanceAt = Date.now() + AUTO_NEXT_ROUND_DELAY_MS;
       return { ok: true };
     }
@@ -410,16 +451,25 @@ export function toParPlayerView(
     }))
     .sort((a, b) => a.rank - b.rank || b.totalScore - a.totalScore);
 
-  // Strictly send ONLY viewer's own secret role; spectators never see any secret role
-  const myRole = isParticipant
-    ? state.rolesByPlayer[viewerPlayerId] ?? null
-    : null;
+  const waitingForNextRound = Boolean(
+    isParticipant &&
+      state.phase === "playing" &&
+      departedSet.has(viewerPlayerId) &&
+      state.connectedPlayerIds?.includes(viewerPlayerId)
+  );
+
+  // Strictly send ONLY viewer's own secret role; spectators & queued returners never see active round roles
+  const myRole =
+    isParticipant && !waitingForNextRound
+      ? state.rolesByPlayer[viewerPlayerId] ?? null
+      : null;
 
   return {
     phase: state.phase,
     roundNumber: state.roundNumber,
     isParticipant,
     isSpectator: !isParticipant,
+    waitingForNextRound,
     myRole,
     policePlayerId: state.policePlayerId,
     players,

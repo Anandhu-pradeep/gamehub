@@ -406,7 +406,9 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <span className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1 text-[11px] font-semibold text-[#F4F7FA]">
               <Timer className="h-3 w-3 text-[#70F0C4]" />
-              <span>{secondsLeft}s</span>
+              <span>
+                {view.autoAdvanceAt === null ? "Paused" : `${secondsLeft}s`}
+              </span>
             </span>
             {isHost && (
               <>
@@ -514,7 +516,16 @@ export function PoliceAndRobberGame({ onExitGame }: PoliceAndRobberGameProps) {
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
         {/* Left: Personal 3D Flip Role Card */}
         <div className="lg:col-span-5 flex flex-col justify-center">
-          {view.isParticipant && view.myRole ? (
+          {view.waitingForNextRound ? (
+            <div className="rounded-2xl border border-[#00D6A0]/45 bg-[#101B2B] p-6 text-center space-y-2 shadow-xl">
+              <p className="text-sm font-extrabold text-[#00D6A0]">
+                Joined Room — Next Round Ready!
+              </p>
+              <p className="text-xs text-[#A6B3C5] leading-relaxed">
+                Round {view.roundNumber} is already finishing. You will receive your secret role automatically when the next round starts!
+              </p>
+            </div>
+          ) : view.isParticipant && view.myRole ? (
             <ParRoleRevealSurface
               flipped={peeking}
               onFlipChange={setPeeking}

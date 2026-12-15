@@ -3,6 +3,7 @@ import type { Server as SocketIOServer, Socket } from "socket.io";
 import type {
   ExitedRoomPlayer,
   MultiplayerRoomSnapshot,
+  PendingJoinRequest,
   RoomPlayer,
 } from "../types/multiplayer";
 import {
@@ -24,6 +25,7 @@ import {
 import type { DonkeyActionPayload } from "../game/donkey-master/types";
 import {
   advanceParAutoRound,
+  AUTO_NEXT_ROUND_DELAY_MS,
   createParRoomState,
   handleParAction,
   MAX_PAR_PLAYERS,
@@ -42,6 +44,21 @@ import {
   toBingoPlayerView,
 } from "./bingo-engine";
 import type { BingoActionPayload } from "../game/bingo/types";
+import {
+  advanceImposterDrawingTimer,
+  createImposterDrawingState,
+  handleImposterDrawingAction,
+  ImposterDrawingRoomState,
+  MAX_IMP_DRAW_PLAYERS,
+  syncImposterDrawingParticipants,
+  toImposterDrawingView,
+} from "./imposter-drawing-engine";
+import type { ImposterDrawingActionPayload } from "../game/imposter-drawing/types";
+import {
+  persistDrawingSession,
+  persistDrawingSubmission,
+  persistDrawingVote,
+} from "../lib/imposter-drawing-db";
 
 const DEFAULT_MAX_PLAYERS = 8;
 const TIC_TAC_MAX_PLAYERS = 6;
@@ -51,6 +68,7 @@ const FTP_MAX_PLAYERS = 2;
 function getMaxPlayersForGame(slug: string | null): number {
   if (slug === "tic-tac") return TIC_TAC_MAX_PLAYERS;
   if (slug === "imposter") return IMPOSTER_MAX_PLAYERS;
+  if (slug === "imposter-drawing") return MAX_IMP_DRAW_PLAYERS;
   if (slug === "find-the-person") return FTP_MAX_PLAYERS;
   if (slug === "donkey-master") return MAX_DONKEY_PLAYERS;
   if (slug === "police-and-robber") return MAX_PAR_PLAYERS;
@@ -73,6 +91,21 @@ interface InternalPlayer extends RoomPlayer {
   disconnectTimer?: ReturnType<typeof setTimeout>;
 }
 
+interface DepartedSeat {
+  playerId: string;
+  clientToken: string;
+  name: string;
+  normalizedName: string;
+  joinedAt: number;
+  exitedAt: number;
+}
+
+interface InternalPendingJoinRequest extends PendingJoinRequest {
+  socketId: string;
+  clientToken: string;
+  normalizedName: string;
+}
+
 interface InternalRoom {
   roomId: string;
   roomCode: string;
@@ -81,6 +114,10 @@ interface InternalRoom {
   selectedGameSlug: string | null;
   players: InternalPlayer[];
   exitedPlayers: ExitedRoomPlayer[];
+  departedSeats: DepartedSeat[];
+  pendingJoinRequests: InternalPendingJoinRequest[];
+  clientRoundBreak: boolean | null;
+  lastRoundBreak?: boolean;
   eventHistory: RecordedGameEvent[];
   ftpState?: FtpRoomState;
   donkeyState?: DonkeyRoomState;
@@ -92,8 +129,50 @@ interface InternalRoom {
     previousGameRosterIds: string[];
     previousStarterId: string | null;
   };
+  impDrawState?: ImposterDrawingRoomState;
+  impDrawAutoTimer?: ReturnType<typeof setTimeout>;
   createdAt: number;
   lastActivityAt: number;
+}
+
+function computeIsRoundBreak(room: InternalRoom): boolean {
+  if (room.status === "waiting") return true;
+  if (room.selectedGameSlug === "police-and-robber" && room.parState) {
+    return (
+      room.parState.phase === "round_result" ||
+      room.parState.phase === "game_over" ||
+      room.parState.phase === "waiting_players"
+    );
+  }
+  if (room.selectedGameSlug === "bingo" && room.bingoState) {
+    return (
+      room.bingoState.phase === "finished" ||
+      room.bingoState.phase === "setup"
+    );
+  }
+  if (room.selectedGameSlug === "donkey-master" && room.donkeyState) {
+    return (
+      room.donkeyState.phase === "finished" ||
+      room.donkeyState.phase === "waiting_players"
+    );
+  }
+  if (room.selectedGameSlug === "find-the-person" && room.ftpState) {
+    return (
+      room.ftpState.phase === "finished" ||
+      room.ftpState.phase === "waiting_players"
+    );
+  }
+  if (room.selectedGameSlug === "imposter-drawing" && room.impDrawState) {
+    return (
+      room.impDrawState.phase === "WAITING_FOR_PLAYERS" ||
+      room.impDrawState.phase === "RESULTS" ||
+      room.impDrawState.phase === "FINISHED"
+    );
+  }
+  if (room.clientRoundBreak !== null) {
+    return room.clientRoundBreak;
+  }
+  return false;
 }
 
 function toSnapshot(room: InternalRoom): MultiplayerRoomSnapshot {
@@ -112,6 +191,14 @@ function toSnapshot(room: InternalRoom): MultiplayerRoomSnapshot {
       joinedAt,
     })),
     exitedPlayers: room.exitedPlayers,
+    pendingJoinRequests: room.pendingJoinRequests.map(
+      ({ requestId, name, requestedAt }) => ({
+        requestId,
+        name,
+        requestedAt,
+      })
+    ),
+    isRoundBreak: computeIsRoundBreak(room),
     createdAt: room.createdAt,
     lastActivityAt: room.lastActivityAt,
   };
@@ -133,6 +220,20 @@ function sanitizeDisplayName(name: unknown): string {
 export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
   const roomsByCode = new Map<string, InternalRoom>();
   const socketToRoomCode = new Map<string, string>();
+  const socketToPendingCode = new Map<string, string>();
+
+  const emitRoomSnapshot = (room: InternalRoom) => {
+    room.lastRoundBreak = computeIsRoundBreak(room);
+    io.to(room.roomId).emit("room:updated", toSnapshot(room));
+  };
+
+  const emitRoomIfBreakChanged = (room: InternalRoom) => {
+    const brk = computeIsRoundBreak(room);
+    if (room.lastRoundBreak !== brk) {
+      room.lastRoundBreak = brk;
+      io.to(room.roomId).emit("room:updated", toSnapshot(room));
+    }
+  };
 
   const broadcastFtpState = (room: InternalRoom) => {
     if (!room.ftpState) return;
@@ -143,6 +244,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         toFtpPlayerView(room.ftpState, player.id)
       );
     }
+    emitRoomIfBreakChanged(room);
   };
 
   const broadcastDonkeyState = (room: InternalRoom) => {
@@ -154,6 +256,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         toDonkeyPlayerView(room.donkeyState, player.id)
       );
     }
+    emitRoomIfBreakChanged(room);
   };
 
   const clearParAutoTimer = (room: InternalRoom) => {
@@ -168,17 +271,22 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     syncParParticipants(room.parState, room.players);
     clearParAutoTimer(room);
 
-    if (room.parState.phase === "round_result" && room.parState.autoAdvanceAt) {
-      const delay = Math.max(500, room.parState.autoAdvanceAt - Date.now());
-      const roomCode = room.roomCode;
-      room.parAutoTimer = setTimeout(() => {
-        const liveRoom = roomsByCode.get(roomCode);
-        if (!liveRoom?.parState) return;
-        if (advanceParAutoRound(liveRoom.parState)) {
-          broadcastParState(liveRoom);
-        }
-      }, delay);
-      room.parAutoTimer.unref?.();
+    if (room.parState.phase === "round_result") {
+      if (room.pendingJoinRequests.length > 0) {
+        // Pause next-round auto-advance while Host decides pending join requests
+        room.parState.autoAdvanceAt = null;
+      } else if (room.parState.autoAdvanceAt) {
+        const delay = Math.max(500, room.parState.autoAdvanceAt - Date.now());
+        const roomCode = room.roomCode;
+        room.parAutoTimer = setTimeout(() => {
+          const liveRoom = roomsByCode.get(roomCode);
+          if (!liveRoom?.parState) return;
+          if (advanceParAutoRound(liveRoom.parState)) {
+            broadcastParState(liveRoom);
+          }
+        }, delay);
+        room.parAutoTimer.unref?.();
+      }
     }
 
     for (const player of room.players) {
@@ -187,6 +295,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         toParPlayerView(room.parState, player.id)
       );
     }
+    emitRoomIfBreakChanged(room);
   };
 
   const broadcastBingoState = (room: InternalRoom) => {
@@ -206,6 +315,87 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         "bingo:state",
         toBingoPlayerView(room.bingoState, player.id)
       );
+    }
+    emitRoomIfBreakChanged(room);
+  };
+
+  const clearImpDrawAutoTimer = (room: InternalRoom) => {
+    if (room.impDrawAutoTimer) {
+      clearTimeout(room.impDrawAutoTimer);
+      room.impDrawAutoTimer = undefined;
+    }
+  };
+
+  const persistImpDrawSessionSnapshot = (state: ImposterDrawingRoomState) => {
+    void persistDrawingSession({
+      gameId: state.gameId,
+      roomId: state.roomId,
+      secretWord: state.secretWord,
+      imposterPlayerId: state.imposterPlayerId,
+      currentRound: state.currentRound,
+      currentDrawingPlayerId: state.currentDrawingPlayerId,
+      status: state.phase,
+      turnOrder: state.turnOrder,
+    });
+  };
+
+  const broadcastImpDrawState = (room: InternalRoom) => {
+    if (!room.impDrawState) return;
+    syncImposterDrawingParticipants(room.impDrawState, room.players);
+    clearImpDrawAutoTimer(room);
+
+    if (room.impDrawState.phaseEndsAt !== null) {
+      const delay = Math.max(250, room.impDrawState.phaseEndsAt - Date.now());
+      const roomCode = room.roomCode;
+      room.impDrawAutoTimer = setTimeout(() => {
+        const liveRoom = roomsByCode.get(roomCode);
+        if (!liveRoom?.impDrawState) return;
+        const prevCount = liveRoom.impDrawState.drawings.length;
+        if (advanceImposterDrawingTimer(liveRoom.impDrawState)) {
+          if (liveRoom.impDrawState.drawings.length > prevCount) {
+            const latest =
+              liveRoom.impDrawState.drawings[
+                liveRoom.impDrawState.drawings.length - 1
+              ];
+            void persistDrawingSubmission(liveRoom.impDrawState.gameId, latest);
+          }
+          persistImpDrawSessionSnapshot(liveRoom.impDrawState);
+          broadcastImpDrawState(liveRoom);
+        }
+      }, delay);
+      room.impDrawAutoTimer.unref?.();
+    }
+
+    for (const player of room.players) {
+      io.to(player.socketId).emit(
+        "impdraw:state",
+        toImposterDrawingView(room.impDrawState, player.id)
+      );
+    }
+    emitRoomIfBreakChanged(room);
+  };
+
+  const removePendingRequestBySocket = (socket: Socket) => {
+    const pendingCode = socketToPendingCode.get(socket.id);
+    if (!pendingCode) return;
+    socketToPendingCode.delete(socket.id);
+
+    const room = roomsByCode.get(pendingCode);
+    if (!room) return;
+    const before = room.pendingJoinRequests.length;
+    room.pendingJoinRequests = room.pendingJoinRequests.filter(
+      (r) => r.socketId !== socket.id
+    );
+    if (room.pendingJoinRequests.length !== before) {
+      if (
+        room.parState?.phase === "round_result" &&
+        room.pendingJoinRequests.length === 0 &&
+        room.parState.autoAdvanceAt === null
+      ) {
+        room.parState.autoAdvanceAt = Date.now() + AUTO_NEXT_ROUND_DELAY_MS;
+        broadcastParState(room);
+      }
+      emitRoomSnapshot(room);
     }
   };
 
@@ -233,8 +423,35 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       { id: departing.id, name: departing.name, exitedAt: Date.now() },
     ].slice(-12);
 
+    if (room.status === "playing") {
+      room.departedSeats = [
+        ...room.departedSeats.filter(
+          (s) =>
+            s.playerId !== departing.id &&
+            s.clientToken !== departing.clientToken &&
+            s.normalizedName !== departing.name.toLowerCase()
+        ),
+        {
+          playerId: departing.id,
+          clientToken: departing.clientToken,
+          name: departing.name,
+          normalizedName: departing.name.toLowerCase(),
+          joinedAt: departing.joinedAt,
+          exitedAt: Date.now(),
+        },
+      ].slice(-16);
+    }
+
     if (room.players.length === 0) {
       clearParAutoTimer(room);
+      clearImpDrawAutoTimer(room);
+      for (const req of room.pendingJoinRequests) {
+        socketToPendingCode.delete(req.socketId);
+        io.to(req.socketId).emit("room:join_declined", {
+          roomCode,
+          message: "Room closed because all players left.",
+        });
+      }
       roomsByCode.delete(roomCode);
       return;
     }
@@ -247,11 +464,12 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     }
 
     room.lastActivityAt = Date.now();
-    io.to(room.roomId).emit("room:updated", toSnapshot(room));
+    emitRoomSnapshot(room);
     broadcastFtpState(room);
     broadcastDonkeyState(room);
     broadcastParState(room);
     broadcastBingoState(room);
+    broadcastImpDrawState(room);
   };
 
   const removeSocketFromCurrentRoom = (socket: Socket) => {
@@ -299,6 +517,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     for (const [code, room] of roomsByCode.entries()) {
       if (now - room.lastActivityAt > ROOM_INACTIVITY_TTL_MS) {
         clearParAutoTimer(room);
+        clearImpDrawAutoTimer(room);
         io.to(room.roomId).emit("room:expired", {
           roomCode: code,
           reason: "Room expired due to inactivity.",
@@ -306,6 +525,13 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         for (const p of room.players) {
           if (p.disconnectTimer) clearTimeout(p.disconnectTimer);
           socketToRoomCode.delete(p.socketId);
+        }
+        for (const req of room.pendingJoinRequests) {
+          socketToPendingCode.delete(req.socketId);
+          io.to(req.socketId).emit("room:join_declined", {
+            roomCode: code,
+            message: "Room expired due to inactivity.",
+          });
         }
         roomsByCode.delete(code);
       }
@@ -327,7 +553,8 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
           return;
         }
 
-        // Ensure socket leaves any previous room
+        // Ensure socket leaves any previous room or pending request
+        removePendingRequestBySocket(socket);
         removeSocketFromCurrentRoom(socket);
 
         const roomCode = generateUniqueRoomCode(roomsByCode);
@@ -360,6 +587,9 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
               : "grid-duel-overdrive",
           players: [hostPlayer],
           exitedPlayers: [],
+          departedSeats: [],
+          pendingJoinRequests: [],
+          clientRoundBreak: null,
           eventHistory: [],
           createdAt: now,
           lastActivityAt: now,
@@ -370,6 +600,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         socket.join(room.roomId);
 
         const snapshot = toSnapshot(room);
+        room.lastRoundBreak = snapshot.isRoundBreak;
         ack?.({ ok: true, room: snapshot, playerId });
         io.to(room.roomId).emit("room:updated", snapshot);
         broadcastFtpState(room);
@@ -385,6 +616,13 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
           room?: MultiplayerRoomSnapshot;
           playerId?: string;
           gameEvents?: RecordedGameEvent[];
+          pendingApproval?: boolean;
+          request?: {
+            requestId: string;
+            roomCode: string;
+            gameSlug: string | null;
+            playerName: string;
+          };
           error?: string;
         }) => void
       ) => {
@@ -418,7 +656,9 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
             ? payload.clientToken.trim()
             : socket.id;
 
-        // Prevent duplicate player connections from the same client session
+        removePendingRequestBySocket(socket);
+
+        // 1. Active session reconnect (same browser tab / within grace period)
         const existingPlayer = room.players.find(
           (p) => p.clientToken === clientToken || p.socketId === socket.id
         );
@@ -447,23 +687,90 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
             playerId: existingPlayer.id,
             gameEvents: room.eventHistory,
           });
-          io.to(room.roomId).emit("room:updated", snapshot);
+          emitRoomSnapshot(room);
           broadcastFtpState(room);
           broadcastDonkeyState(room);
           broadcastParState(room);
           broadcastBingoState(room);
-          return;
-        }
-
-        if (room.status === "playing" && room.selectedGameSlug === "bingo") {
-          ack?.({
-            ok: false,
-            error: "This Bingo match has already started and the player list is locked.",
-          });
+          broadcastImpDrawState(room);
+          if (room.status === "playing" && room.selectedGameSlug) {
+            socket.emit("room:game_started", {
+              room: snapshot,
+              gameSlug: room.selectedGameSlug,
+            });
+          }
           return;
         }
 
         const maxPlayers = getMaxPlayersForGame(room.selectedGameSlug);
+        const normalizedJoinName = playerName.toLowerCase();
+
+        // 2. Existing player who exited/disconnected earlier reclaiming their seat mid-match
+        const departedSeat =
+          room.status === "playing"
+            ? room.departedSeats.find(
+                (s) =>
+                  s.clientToken === clientToken ||
+                  s.normalizedName === normalizedJoinName
+              )
+            : undefined;
+
+        if (departedSeat) {
+          if (room.players.length >= maxPlayers) {
+            ack?.({
+              ok: false,
+              error: `This room is full (maximum ${maxPlayers} players).`,
+            });
+            return;
+          }
+
+          removeSocketFromCurrentRoom(socket);
+
+          const restoredPlayer: InternalPlayer = {
+            id: departedSeat.playerId,
+            name: playerName,
+            isHost: false,
+            ready: true,
+            joinedAt: departedSeat.joinedAt,
+            socketId: socket.id,
+            clientToken,
+          };
+
+          room.players.push(restoredPlayer);
+          room.departedSeats = room.departedSeats.filter(
+            (s) => s.playerId !== departedSeat.playerId
+          );
+          room.exitedPlayers = room.exitedPlayers.filter(
+            (p) =>
+              p.id !== departedSeat.playerId &&
+              p.name.toLowerCase() !== normalizedJoinName
+          );
+          room.lastActivityAt = now;
+          socketToRoomCode.set(socket.id, roomCode);
+          socket.join(room.roomId);
+
+          const snapshot = toSnapshot(room);
+          ack?.({
+            ok: true,
+            room: snapshot,
+            playerId: restoredPlayer.id,
+            gameEvents: room.eventHistory,
+          });
+          emitRoomSnapshot(room);
+          broadcastFtpState(room);
+          broadcastDonkeyState(room);
+          broadcastParState(room);
+          broadcastBingoState(room);
+          broadcastImpDrawState(room);
+          if (room.selectedGameSlug) {
+            socket.emit("room:game_started", {
+              room: snapshot,
+              gameSlug: room.selectedGameSlug,
+            });
+          }
+          return;
+        }
+
         if (room.players.length >= maxPlayers) {
           ack?.({
             ok: false,
@@ -472,7 +779,58 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
           return;
         }
 
-        // Leave any prior room before joining new one
+        // 3. Brand new player attempting to join while a match is already in progress -> request Host approval
+        if (room.status === "playing") {
+          removeSocketFromCurrentRoom(socket);
+
+          const existingReq = room.pendingJoinRequests.find(
+            (r) =>
+              r.clientToken === clientToken ||
+              r.normalizedName === normalizedJoinName
+          );
+          let requestRecord: InternalPendingJoinRequest;
+          if (existingReq) {
+            socketToPendingCode.delete(existingReq.socketId);
+            existingReq.socketId = socket.id;
+            existingReq.clientToken = clientToken;
+            existingReq.name = playerName;
+            existingReq.normalizedName = normalizedJoinName;
+            existingReq.requestedAt = now;
+            requestRecord = existingReq;
+          } else {
+            requestRecord = {
+              requestId: `req-${crypto.randomBytes(6).toString("hex")}`,
+              name: playerName,
+              normalizedName: normalizedJoinName,
+              requestedAt: now,
+              socketId: socket.id,
+              clientToken,
+            };
+            room.pendingJoinRequests.push(requestRecord);
+          }
+
+          socketToPendingCode.set(socket.id, roomCode);
+          room.lastActivityAt = now;
+
+          ack?.({
+            ok: true,
+            pendingApproval: true,
+            request: {
+              requestId: requestRecord.requestId,
+              roomCode,
+              gameSlug: room.selectedGameSlug,
+              playerName,
+            },
+          });
+
+          if (room.parState?.phase === "round_result") {
+            broadcastParState(room);
+          }
+          emitRoomSnapshot(room);
+          return;
+        }
+
+        // 4. Waiting lobby join
         removeSocketFromCurrentRoom(socket);
 
         const playerId = `player-${crypto.randomBytes(6).toString("hex")}`;
@@ -496,13 +854,149 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
 
         const snapshot = toSnapshot(room);
         ack?.({ ok: true, room: snapshot, playerId });
+        emitRoomSnapshot(room);
+        broadcastFtpState(room);
+        broadcastDonkeyState(room);
+        broadcastParState(room);
+        broadcastBingoState(room);
+        broadcastImpDrawState(room);
+      }
+    );
+
+    socket.on("room:cancel_join_request", () => {
+      removePendingRequestBySocket(socket);
+    });
+
+    socket.on(
+      "room:respond_join_request",
+      (
+        payload: { requestId?: string; accept?: boolean },
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const code = socketToRoomCode.get(socket.id);
+        if (!code) {
+          ack?.({ ok: false, error: "Not in an active room." });
+          return;
+        }
+        const room = roomsByCode.get(code);
+        if (!room) {
+          ack?.({ ok: false, error: "Room not found." });
+          return;
+        }
+        const sender = room.players.find((p) => p.socketId === socket.id);
+        if (!sender || !sender.isHost) {
+          ack?.({ ok: false, error: "Only the host can respond to join requests." });
+          return;
+        }
+
+        const reqId = String(payload?.requestId ?? "");
+        const idx = room.pendingJoinRequests.findIndex(
+          (r) => r.requestId === reqId
+        );
+        if (idx === -1) {
+          ack?.({ ok: false, error: "Join request is no longer pending." });
+          return;
+        }
+
+        const [req] = room.pendingJoinRequests.splice(idx, 1);
+        socketToPendingCode.delete(req.socketId);
+        room.lastActivityAt = Date.now();
+
+        const resumeParTimerIfReady = () => {
+          if (
+            room.parState?.phase === "round_result" &&
+            room.pendingJoinRequests.length === 0
+          ) {
+            room.parState.autoAdvanceAt =
+              Date.now() + AUTO_NEXT_ROUND_DELAY_MS;
+          }
+        };
+
+        if (!payload?.accept) {
+          io.to(req.socketId).emit("room:join_declined", {
+            roomCode: room.roomCode,
+            message: "The host declined your request to join the game.",
+          });
+          resumeParTimerIfReady();
+          emitRoomSnapshot(room);
+          broadcastParState(room);
+          ack?.({ ok: true });
+          return;
+        }
+
+        const maxPlayers = getMaxPlayersForGame(room.selectedGameSlug);
+        if (room.players.length >= maxPlayers) {
+          io.to(req.socketId).emit("room:join_declined", {
+            roomCode: room.roomCode,
+            message: `Room ${room.roomCode} is already full.`,
+          });
+          resumeParTimerIfReady();
+          emitRoomSnapshot(room);
+          broadcastParState(room);
+          ack?.({ ok: false, error: `Room is full (maximum ${maxPlayers} players).` });
+          return;
+        }
+
+        const targetSocket = io.sockets.sockets.get(req.socketId);
+        if (!targetSocket) {
+          resumeParTimerIfReady();
+          emitRoomSnapshot(room);
+          broadcastParState(room);
+          ack?.({ ok: false, error: "That player disconnected before entering." });
+          return;
+        }
+
+        const newPlayerId = `player-${crypto.randomBytes(6).toString("hex")}`;
+        const joinedAt = Date.now();
+        const admittedPlayer: InternalPlayer = {
+          id: newPlayerId,
+          name: req.name,
+          isHost: false,
+          ready: true,
+          joinedAt,
+          socketId: req.socketId,
+          clientToken: req.clientToken,
+        };
+
+        room.players.push(admittedPlayer);
+        room.exitedPlayers = room.exitedPlayers.filter(
+          (p) => p.name.toLowerCase() !== req.normalizedName
+        );
+        socketToRoomCode.set(req.socketId, room.roomCode);
+        targetSocket.join(room.roomId);
+
+        resumeParTimerIfReady();
+
+        const snapshot = toSnapshot(room);
+        room.lastRoundBreak = snapshot.isRoundBreak;
+        io.to(req.socketId).emit("room:join_approved", {
+          room: snapshot,
+          playerId: admittedPlayer.id,
+          playerName: admittedPlayer.name,
+          gameSlug: room.selectedGameSlug,
+          gameEvents: room.eventHistory,
+        });
         io.to(room.roomId).emit("room:updated", snapshot);
         broadcastFtpState(room);
         broadcastDonkeyState(room);
         broadcastParState(room);
         broadcastBingoState(room);
+        broadcastImpDrawState(room);
+        ack?.({ ok: true });
       }
     );
+
+    socket.on("room:round_break", (payload: { isBreak?: boolean }) => {
+      const code = socketToRoomCode.get(socket.id);
+      if (!code) return;
+      const room = roomsByCode.get(code);
+      if (!room) return;
+      const sender = room.players.find((p) => p.socketId === socket.id);
+      if (!sender || !sender.isHost) return;
+
+      room.clientRoundBreak = Boolean(payload?.isBreak);
+      emitRoomIfBreakChanged(room);
+    });
 
     socket.on("room:leave", () => {
       removeSocketFromCurrentRoom(socket);
@@ -559,8 +1053,11 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       room.selectedGameSlug = gameSlug;
       room.status = "playing";
       room.exitedPlayers = [];
+      room.departedSeats = [];
+      room.clientRoundBreak = false;
       room.eventHistory = [];
       clearParAutoTimer(room);
+      clearImpDrawAutoTimer(room);
       room.ftpState =
         gameSlug === "find-the-person"
           ? createFtpRoomState(room.players)
@@ -577,6 +1074,13 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
         gameSlug === "bingo"
           ? createBingoRoomState(room.players, room.bingoRotation)
           : undefined;
+      room.impDrawState =
+        gameSlug === "imposter-drawing"
+          ? createImposterDrawingState(room.players, room.roomId)
+          : undefined;
+      if (room.impDrawState) {
+        persistImpDrawSessionSnapshot(room.impDrawState);
+      }
       room.lastActivityAt = Date.now();
 
       const snapshot = toSnapshot(room);
@@ -589,6 +1093,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       broadcastDonkeyState(room);
       broadcastParState(room);
       broadcastBingoState(room);
+      broadcastImpDrawState(room);
     });
 
     socket.on("room:return_lobby", () => {
@@ -600,15 +1105,126 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       if (!sender || !sender.isHost) return;
 
       clearParAutoTimer(room);
+      clearImpDrawAutoTimer(room);
       room.status = "waiting";
+      room.departedSeats = [];
+      room.clientRoundBreak = null;
       room.eventHistory = [];
       room.ftpState = undefined;
       room.donkeyState = undefined;
       room.parState = undefined;
       room.bingoState = undefined;
+      room.impDrawState = undefined;
       room.lastActivityAt = Date.now();
       io.to(room.roomId).emit("room:updated", toSnapshot(room));
     });
+
+    socket.on("impdraw:request_state", () => {
+      const code = socketToRoomCode.get(socket.id);
+      if (!code) return;
+      const room = roomsByCode.get(code);
+      if (!room) return;
+      const sender = room.players.find((p) => p.socketId === socket.id);
+      if (!sender) return;
+
+      if (!room.impDrawState && room.selectedGameSlug === "imposter-drawing") {
+        room.impDrawState = createImposterDrawingState(room.players, room.roomId);
+        persistImpDrawSessionSnapshot(room.impDrawState);
+      }
+      if (!room.impDrawState) return;
+      syncImposterDrawingParticipants(room.impDrawState, room.players);
+      socket.emit(
+        "impdraw:state",
+        toImposterDrawingView(room.impDrawState, sender.id)
+      );
+    });
+
+    socket.on(
+      "impdraw:live_strokes",
+      (payload: { strokes?: unknown }) => {
+        const code = socketToRoomCode.get(socket.id);
+        if (!code) return;
+        const room = roomsByCode.get(code);
+        if (!room?.impDrawState) return;
+        const sender = room.players.find((p) => p.socketId === socket.id);
+        if (!sender) return;
+
+        const st = room.impDrawState;
+        if (st.phase !== "ROUND_1" && st.phase !== "ROUND_2") return;
+        if (st.currentDrawingPlayerId !== sender.id) return;
+        if (!Array.isArray(payload?.strokes) || payload.strokes.length > 250) {
+          return;
+        }
+
+        socket.to(room.roomId).emit("impdraw:live_strokes", {
+          gameId: st.gameId,
+          roundNumber: st.currentRound,
+          playerId: sender.id,
+          strokes: payload.strokes,
+        });
+      }
+    );
+
+    socket.on(
+      "impdraw:action",
+      (
+        payload: ImposterDrawingActionPayload,
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const code = socketToRoomCode.get(socket.id);
+        if (!code) {
+          ack?.({ ok: false, error: "Not connected to an active room." });
+          return;
+        }
+        const room = roomsByCode.get(code);
+        if (!room) {
+          ack?.({ ok: false, error: "Multiplayer room not found." });
+          return;
+        }
+        const sender = room.players.find((p) => p.socketId === socket.id);
+        if (!sender) {
+          ack?.({ ok: false, error: "Player session not found in room." });
+          return;
+        }
+        if (!room.impDrawState) {
+          if (room.selectedGameSlug === "imposter-drawing") {
+            room.impDrawState = createImposterDrawingState(
+              room.players,
+              room.roomId
+            );
+          } else {
+            ack?.({
+              ok: false,
+              error: "Imposter: Drawing Edition match is not active.",
+            });
+            return;
+          }
+        }
+        const res = handleImposterDrawingAction(
+          room.impDrawState,
+          sender.id,
+          room.players,
+          payload
+        );
+        room.lastActivityAt = Date.now();
+        ack?.({ ok: res.ok, error: res.error });
+        if (res.ok) {
+          if (res.persistedSubmission) {
+            void persistDrawingSubmission(
+              room.impDrawState.gameId,
+              res.persistedSubmission
+            );
+          }
+          if (res.persistedVote) {
+            void persistDrawingVote(res.persistedVote);
+          }
+          if (res.sessionUpdated) {
+            persistImpDrawSessionSnapshot(room.impDrawState);
+          }
+          broadcastImpDrawState(room);
+        }
+      }
+    );
 
     socket.on("bingo:request_state", () => {
       const code = socketToRoomCode.get(socket.id);
@@ -855,6 +1471,28 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
       if (!sender || typeof payload?.event !== "string") return;
 
       room.lastActivityAt = Date.now();
+      if (
+        payload.event === "imposter:round" ||
+        payload.event === "tictac:reset"
+      ) {
+        room.clientRoundBreak = false;
+        emitRoomIfBreakChanged(room);
+      } else if (
+        payload.event === "imposter:back_lobby" ||
+        payload.event === "imposter:round_break" ||
+        payload.event === "tictac:round_break"
+      ) {
+        room.clientRoundBreak = true;
+        emitRoomIfBreakChanged(room);
+      }
+
+      if (
+        payload.event === "imposter:round_break" ||
+        payload.event === "tictac:round_break"
+      ) {
+        return;
+      }
+
       const recorded: RecordedGameEvent = {
         event: payload.event,
         payload: payload.payload ?? null,
@@ -878,6 +1516,7 @@ export function registerMultiplayerSocketHandlers(io: SocketIOServer): void {
     });
 
     socket.on("disconnect", () => {
+      removePendingRequestBySocket(socket);
       scheduleDisconnectRemoval(socket);
     });
   });

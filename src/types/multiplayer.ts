@@ -12,6 +12,19 @@ export interface ExitedRoomPlayer {
   exitedAt: number;
 }
 
+export interface PendingJoinRequest {
+  requestId: string;
+  name: string;
+  requestedAt: number;
+}
+
+export interface PendingJoinSession {
+  requestId: string;
+  roomCode: string;
+  gameSlug: string | null;
+  playerName: string;
+}
+
 export type RoomStatus = "waiting" | "playing";
 
 export interface MultiplayerRoomSnapshot {
@@ -23,6 +36,8 @@ export interface MultiplayerRoomSnapshot {
   maxPlayers: number;
   players: RoomPlayer[];
   exitedPlayers?: ExitedRoomPlayer[];
+  pendingJoinRequests?: PendingJoinRequest[];
+  isRoundBreak?: boolean;
   createdAt: number;
   lastActivityAt: number;
 }
@@ -47,8 +62,16 @@ export interface MultiplayerGameContextValue {
   isHost: boolean;
   otherPlayers: RoomPlayer[];
   error: string | null;
+  pendingJoin: PendingJoinSession | null;
+  joinRequestNotice: string | null;
+  clearJoinRequestNotice: () => void;
+  cancelPendingJoin: () => void;
+  respondToJoinRequest: (
+    requestId: string,
+    accept: boolean
+  ) => Promise<{ ok: boolean; error?: string }>;
   createRoom: (playerName: string, gameSlug?: string) => Promise<MultiplayerRoomSnapshot>;
-  joinRoom: (roomCode: string, playerName: string) => Promise<MultiplayerRoomSnapshot>;
+  joinRoom: (roomCode: string, playerName: string) => Promise<MultiplayerRoomSnapshot | null>;
   leaveRoom: () => void;
   selectGame: (gameSlug: string) => void;
   startGame: (gameSlug: string) => void;
@@ -63,6 +86,7 @@ export interface MultiplayerGameContextValue {
     channel: string,
     payload: unknown
   ) => Promise<TRes>;
+  sendTransientChannel: (channel: string, payload: unknown) => void;
   subscribeServerChannel: <TData = unknown>(
     channel: string,
     handler: (data: TData) => void,

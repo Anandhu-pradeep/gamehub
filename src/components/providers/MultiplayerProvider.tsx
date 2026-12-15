@@ -15,6 +15,7 @@ import {
   MultiplayerGameContextValue,
   MultiplayerGameEvent,
   MultiplayerRoomSnapshot,
+  PendingJoinSession,
 } from "@/types/multiplayer";
 
 const MultiplayerContext = createContext<MultiplayerGameContextValue | null>(null);
@@ -68,6 +69,8 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [playerName, setPlayerName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pendingJoin, setPendingJoin] = useState<PendingJoinSession | null>(null);
+  const [joinRequestNotice, setJoinRequestNotice] = useState<string | null>(null);
 
   const ensureSocket = useCallback((): Socket => {
     if (socketRef.current) return socketRef.current;
@@ -101,8 +104,57 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
       (payload: { room: MultiplayerRoomSnapshot; gameSlug: string }) => {
         setRoom(payload.room);
         if (payload.gameSlug) {
-          router.push(`/games/${payload.gameSlug}/play?mode=multiplayer`);
+          const targetPath = `/games/${payload.gameSlug}/play`;
+          if (
+            typeof window === "undefined" ||
+            window.location.pathname !== targetPath
+          ) {
+            router.push(`${targetPath}?mode=multiplayer`);
+          }
         }
+      }
+    );
+
+    socket.on(
+      "room:join_approved",
+      (payload: {
+        room: MultiplayerRoomSnapshot;
+        playerId: string;
+        playerName: string;
+        gameSlug?: string | null;
+        gameEvents?: MultiplayerGameEvent[];
+      }) => {
+        setPendingJoin(null);
+        setJoinRequestNotice(null);
+        setError(null);
+        replayEventsRef.current = Array.isArray(payload.gameEvents)
+          ? payload.gameEvents
+          : [];
+        saveActiveSession(payload.room.roomCode, payload.playerName);
+        setRoom(payload.room);
+        setPlayerId(payload.playerId);
+        setPlayerName(payload.playerName);
+
+        const slug = payload.gameSlug || payload.room.selectedGameSlug;
+        if (payload.room.status === "playing" && slug) {
+          const targetPath = `/games/${slug}/play`;
+          if (
+            typeof window === "undefined" ||
+            window.location.pathname !== targetPath
+          ) {
+            router.push(`${targetPath}?mode=multiplayer`);
+          }
+        }
+      }
+    );
+
+    socket.on(
+      "room:join_declined",
+      (payload: { roomCode?: string; message?: string }) => {
+        setPendingJoin(null);
+        setJoinRequestNotice(
+          payload?.message || "Your request to join was declined by the host."
+        );
       }
     );
 
@@ -146,6 +198,25 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
       }
     });
 
+    socket.on("impdraw:state", (data: unknown) => {
+      latestChannelPayloadRef.current.set("impdraw:state", data);
+      const set = channelListenersRef.current.get("impdraw:state");
+      if (set) {
+        for (const handler of set) {
+          handler(data);
+        }
+      }
+    });
+
+    socket.on("impdraw:live_strokes", (data: unknown) => {
+      const set = channelListenersRef.current.get("impdraw:live_strokes");
+      if (set) {
+        for (const handler of set) {
+          handler(data);
+        }
+      }
+    });
+
     socket.on("room:expired", (payload: { reason?: string }) => {
       clearActiveSession();
       replayEventsRef.current = [];
@@ -180,6 +251,8 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
   const createRoom = useCallback(
     async (name: string, gameSlug?: string): Promise<MultiplayerRoomSnapshot> => {
       setError(null);
+      setPendingJoin(null);
+      setJoinRequestNotice(null);
       const socket = ensureSocket();
       const clientToken = getOrCreateClientToken();
 
@@ -213,8 +286,9 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
   );
 
   const joinRoom = useCallback(
-    async (roomCode: string, name: string): Promise<MultiplayerRoomSnapshot> => {
+    async (roomCode: string, name: string): Promise<MultiplayerRoomSnapshot | null> => {
       setError(null);
+      setJoinRequestNotice(null);
       const socket = ensureSocket();
       const clientToken = getOrCreateClientToken();
 
@@ -236,17 +310,25 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
             room?: MultiplayerRoomSnapshot;
             playerId?: string;
             gameEvents?: MultiplayerGameEvent[];
+            pendingApproval?: boolean;
+            request?: PendingJoinSession;
             error?: string;
           }) => {
             if (settled) return;
             settled = true;
             clearTimeout(timer);
+            if (res?.ok && res.pendingApproval && res.request) {
+              setPendingJoin(res.request);
+              resolve(null);
+              return;
+            }
             if (!res?.ok || !res.room || !res.playerId) {
               const msg = res?.error || "Could not join room.";
               setError(msg);
               reject(new Error(msg));
               return;
             }
+            setPendingJoin(null);
             const history = Array.isArray(res.gameEvents) ? res.gameEvents : [];
             if (history.length > 0) {
               replayEventsRef.current = history;
@@ -312,10 +394,42 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
     };
   }, [joinRoom]);
 
+  const clearJoinRequestNotice = useCallback(() => {
+    setJoinRequestNotice(null);
+  }, []);
+
+  const cancelPendingJoin = useCallback(() => {
+    setPendingJoin(null);
+    socketRef.current?.emit("room:cancel_join_request");
+  }, []);
+
+  const respondToJoinRequest = useCallback(
+    (
+      requestId: string,
+      accept: boolean
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const socket = socketRef.current;
+      if (!socket) {
+        return Promise.resolve({ ok: false, error: "Not connected." });
+      }
+      return new Promise((resolve) => {
+        socket.emit(
+          "room:respond_join_request",
+          { requestId, accept },
+          (res: { ok: boolean; error?: string }) => {
+            resolve(res ?? { ok: false, error: "No server response." });
+          }
+        );
+      });
+    },
+    []
+  );
+
   const leaveRoom = useCallback(() => {
     clearActiveSession();
     replayEventsRef.current = [];
     latestChannelPayloadRef.current.clear();
+    setPendingJoin(null);
     if (socketRef.current) {
       socketRef.current.emit("room:leave");
     }
@@ -389,6 +503,13 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
     []
   );
 
+  const sendTransientChannel = useCallback(
+    (channel: string, payload: unknown) => {
+      socketRef.current?.emit(channel, payload);
+    },
+    []
+  );
+
   const subscribeServerChannel = useCallback(
     <TData = unknown>(
       channel: string,
@@ -433,6 +554,11 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
       isHost,
       otherPlayers,
       error,
+      pendingJoin,
+      joinRequestNotice,
+      clearJoinRequestNotice,
+      cancelPendingJoin,
+      respondToJoinRequest,
       createRoom,
       joinRoom,
       leaveRoom,
@@ -443,6 +569,7 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
       emitGameEvent,
       subscribeGameEvents,
       sendServerAction,
+      sendTransientChannel,
       subscribeServerChannel,
     };
   }, [
@@ -452,6 +579,11 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
     playerId,
     playerName,
     error,
+    pendingJoin,
+    joinRequestNotice,
+    clearJoinRequestNotice,
+    cancelPendingJoin,
+    respondToJoinRequest,
     createRoom,
     joinRoom,
     leaveRoom,
@@ -462,6 +594,7 @@ export function MultiplayerProvider({ children }: { children: React.ReactNode })
     emitGameEvent,
     subscribeGameEvents,
     sendServerAction,
+    sendTransientChannel,
     subscribeServerChannel,
   ]);
 

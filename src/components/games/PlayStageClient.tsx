@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Gamepad2, Loader2, WifiOff, Users } from "lucide-react";
+import { LogOut, Gamepad2, Loader2, WifiOff, Users, UserPlus, Check, X } from "lucide-react";
 import { Game } from "@/data/games";
 import { TicTacGame } from "@/game/tic-tac/TicTacGame";
 import { ReverseGame } from "@/game/reverse-game/ReverseGame";
 import { ImposterGame } from "@/game/imposter/ImposterGame";
+import { ImposterDrawingGame } from "@/game/imposter-drawing/ImposterDrawingGame";
 import { FindThePersonGame } from "@/game/find-the-person/FindThePersonGame";
 import { DonkeyMasterGame } from "@/game/donkey-master/DonkeyMasterGame";
 import { PoliceAndRobberGame } from "@/game/police-and-robber/PoliceAndRobberGame";
@@ -31,19 +32,31 @@ export function PlayStageClient({
   p2Name,
 }: PlayStageClientProps) {
   const router = useRouter();
-  const { room, isRestoring, leaveRoom } = useMultiplayer();
+  const { room, isHost, isRestoring, leaveRoom, respondToJoinRequest } = useMultiplayer();
   const [sessionNonce, setSessionNonce] = useState(0);
+  const [manualReqOpen, setManualReqOpen] = useState(false);
+  const [respondingReqId, setRespondingReqId] = useState<string | null>(null);
+  const [reqError, setReqError] = useState<string | null>(null);
 
   const effectiveMode: "local" | "multiplayer" =
     game.slug === "donkey-master" ||
     game.slug === "police-and-robber" ||
-    game.slug === "bingo"
+    game.slug === "bingo" ||
+    game.slug === "imposter-drawing"
       ? "multiplayer"
       : mode;
+
+  const pendingJoinRequests = room?.pendingJoinRequests ?? [];
+  const showJoinRequestDialog =
+    effectiveMode === "multiplayer" &&
+    isHost &&
+    pendingJoinRequests.length > 0 &&
+    (Boolean(room?.isRoundBreak) || manualReqOpen);
 
   const needsRoomForMp =
     effectiveMode === "multiplayer" &&
     (game.slug === "bingo" ||
+      game.slug === "imposter-drawing" ||
       game.slug === "police-and-robber" ||
       game.slug === "donkey-master" ||
       game.slug === "find-the-person" ||
@@ -52,9 +65,11 @@ export function PlayStageClient({
 
   const isViewportLocked =
     game.slug === "bingo" ||
+    game.slug === "imposter-drawing" ||
     game.slug === "find-the-person" ||
     game.slug === "donkey-master" ||
-    game.slug === "police-and-robber";
+    game.slug === "police-and-robber" ||
+    game.slug === "imposter";
 
   const handleExitGame = () => {
     if (room) {
@@ -94,14 +109,29 @@ export function PlayStageClient({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleExitGame}
-            className="inline-flex h-9 items-center gap-2 rounded-[12px] border border-[#FB7185]/40 bg-[#FB7185]/12 px-4 text-xs font-semibold text-[#FB7185] transition-colors hover:bg-[#FB7185]/22 cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Exit Game</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {effectiveMode === "multiplayer" &&
+              isHost &&
+              pendingJoinRequests.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setManualReqOpen(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[12px] border border-[#00D6A0]/50 bg-[#00D6A0]/15 px-3 text-xs font-bold text-[#00D6A0] hover:bg-[#00D6A0]/25 cursor-pointer"
+                >
+                  <UserPlus className="h-3.5 w-3.5" />
+                  <span>{pendingJoinRequests.length} Join Req</span>
+                </button>
+              )}
+
+            <button
+              type="button"
+              onClick={handleExitGame}
+              className="inline-flex h-9 items-center gap-2 rounded-[12px] border border-[#FB7185]/40 bg-[#FB7185]/12 px-4 text-xs font-semibold text-[#FB7185] transition-colors hover:bg-[#FB7185]/22 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Exit Game</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -178,6 +208,8 @@ export function PlayStageClient({
                 </>
               )}
             </div>
+          ) : game.slug === "imposter-drawing" ? (
+            <ImposterDrawingGame onExitGame={handleExitGame} />
           ) : game.slug === "bingo" ? (
             <BingoGame onExitGame={handleExitGame} />
           ) : game.slug === "police-and-robber" ? (
@@ -220,6 +252,102 @@ export function PlayStageClient({
 
       {effectiveMode === "multiplayer" && (
         <MultiplayerChatWidget hideBubbles={game.slug === "tic-tac"} />
+      )}
+
+      {/* Host End-of-Round Join Request Dialog (Enter / Cancel New Player) */}
+      {showJoinRequestDialog && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-[22px] border border-[#00D6A0]/45 bg-[#101B2B] p-5 sm:p-6 text-[#F4F7FA] shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[#00D6A0]/45 bg-[#00D6A0]/15 text-[#00D6A0]">
+                  <UserPlus className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-heading text-lg font-extrabold text-[#F4F7FA]">
+                    New Player Request
+                  </h2>
+                  <p className="text-xs text-[#A6B3C5]">
+                    Let waiting friend(s) enter Room {room?.roomCode} before the next round starts.
+                  </p>
+                </div>
+              </div>
+              {!room?.isRoundBreak && (
+                <button
+                  type="button"
+                  aria-label="Close join requests"
+                  onClick={() => setManualReqOpen(false)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#0D1523] text-[#A6B3C5] hover:text-white cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {reqError && (
+              <div className="rounded-[12px] border border-[#FB7185]/45 bg-[#FB7185]/12 px-3 py-2 text-xs text-[#FB7185]">
+                {reqError}
+              </div>
+            )}
+
+            <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+              {pendingJoinRequests.map((req) => {
+                const busy = respondingReqId === req.requestId;
+                return (
+                  <div
+                    key={req.requestId}
+                    className="flex items-center justify-between gap-3 rounded-[16px] border border-white/10 bg-[#0D1523] px-3.5 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-[#F4F7FA]">
+                        {req.name}
+                      </p>
+                      <p className="text-[11px] text-[#A6B3C5]">
+                        Wants to join the next round
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={Boolean(respondingReqId)}
+                        onClick={async () => {
+                          setReqError(null);
+                          setRespondingReqId(req.requestId);
+                          const res = await respondToJoinRequest(req.requestId, false);
+                          setRespondingReqId(null);
+                          if (!res.ok && res.error) setReqError(res.error);
+                        }}
+                        className="inline-flex h-9 items-center gap-1 rounded-[10px] border border-[#FB7185]/45 bg-[#FB7185]/15 px-3 text-xs font-bold text-[#FB7185] hover:bg-[#FB7185]/25 disabled:opacity-50 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        <span>Cancel</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={Boolean(respondingReqId)}
+                        onClick={async () => {
+                          setReqError(null);
+                          setRespondingReqId(req.requestId);
+                          const res = await respondToJoinRequest(req.requestId, true);
+                          setRespondingReqId(null);
+                          if (!res.ok && res.error) setReqError(res.error);
+                        }}
+                        className="inline-flex h-9 items-center gap-1 rounded-[10px] bg-gradient-to-r from-[#00D6A0] to-[#00C8D7] px-3.5 text-xs font-bold text-[#080D16] hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                      >
+                        {busy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Check className="h-3.5 w-3.5" />
+                        )}
+                        <span>Enter</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

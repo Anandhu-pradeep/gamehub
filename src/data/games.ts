@@ -31,6 +31,22 @@ export interface Game {
 
 export const INITIAL_GAMES: Game[] = [
   {
+    id: "game-imposter-drawing",
+    slug: "imposter-drawing",
+    title: "Imposter: Drawing Edition",
+    description:
+      "Multiplayer whiteboard deduction for 3–8 players. Normal players receive a secret word and sketch clues across two drawing rounds while the hidden Imposter bluffs on canvas before the final vote!",
+    authorName: "Anandhu Pradeep",
+    gameUrl: "/games/imposter-drawing",
+    thumbnailUrl: "/games/imposter-drawing.jpg",
+    category: "Strategy",
+    tags: ["Drawing", "Whiteboard", "Social Deduction", "3-8 Players", "Multiplayer Only"],
+    gameType: "internal",
+    multiplayerSupport: true,
+    publishedAt: "2026-12-15T14:40:00.000Z",
+    featured: false,
+  },
+  {
     id: "game-bingo",
     slug: "bingo",
     title: "Bingo",

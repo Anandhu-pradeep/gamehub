@@ -291,6 +291,29 @@ export function syncBingoParticipants(
   );
 
   if (state.phase === "setup") {
+    // Allow newly admitted players during pre-game setup before match starts
+    for (const p of roomPlayers) {
+      if (
+        !state.participantIds.includes(p.id) &&
+        state.participantIds.length < MAX_BINGO_PLAYERS
+      ) {
+        state.participantIds.push(p.id);
+        state.playersById[p.id] = {
+          id: p.id,
+          name: p.name,
+          isHost: Boolean(p.isHost),
+          grid: null,
+          setupReady: false,
+          crossedCells: Array<boolean>(25).fill(false),
+          completedLineIndices: [],
+          cutLettersCount: 0,
+          rank: null,
+          finishedAt: null,
+          disconnected: false,
+        };
+      }
+    }
+
     // Allow players who left during pre-game setup to drop cleanly if needed
     if (
       state.scheduledStarterId &&

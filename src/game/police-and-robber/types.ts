@@ -144,6 +144,7 @@ export interface ParClientView {
   roundNumber: number;
   isParticipant: boolean;
   isSpectator: boolean;
+  waitingForNextRound?: boolean;
   myRole: ParRoleId | null;
   policePlayerId: string | null;
   players: ParPlayerSummary[];
